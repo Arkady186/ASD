@@ -24,6 +24,7 @@
     <a href="#kvartal" data-go="kvartal">Квартал</a>
     <a href="#dom" data-go="dom">Квартиры</a>
     <a href="#holl" data-go="holl">Холл</a>
+    <a href="#kitchen" data-go="kitchen">Интерьер</a>
     <a class="nav-try" href="#primerka" data-tryon>Примерить кухню</a>
     <a class="nav-phone" href="tel:+78005550562">8 800 555-05-62</a>
   </nav>
@@ -160,6 +161,7 @@
         <li>Безбарьерная среда от двора до лифта</li>
         <li>Закрытая территория, видеонаблюдение, умные домофоны</li>
       </ul>
+      <a class="btn btn-block holl-up" href="#kitchen" data-go="kitchen" data-in>Подняться в квартиру</a>
     </div>
 
     <aside class="visit" aria-labelledby="t-visit" data-in>
@@ -173,6 +175,30 @@
       <a class="btn btn-block" href="tel:+78005550562">Записаться на экскурсию</a>
       <p class="legal">Застройщик: ССК. Не является публичной офертой.</p>
     </aside>
+  </section>
+
+  <!-- Квартира: кухня ASD в десяти видах -->
+  <section class="view view-kitchen" id="kitchen" aria-labelledby="t-kitchen">
+    <div class="media" data-media>
+      <div class="plate" data-w="1920" data-h="1080" style="--ar: 1920 / 1080">
+        <img class="k-still" src="assets/img/kitchen/k0.jpg" width="1920" height="1080" decoding="async" loading="lazy"
+             alt="Тёплая квартира в «Октябрь Парк»: кухня ASD с островом, панорамное окно во двор, диван и обеденная зона">
+        <canvas class="k-gl" width="1920" height="1080" aria-hidden="true" hidden></canvas>
+      </div>
+    </div>
+
+    <div class="card side side-left kitchen-info">
+      <p class="k-eyebrow" data-in>Кухня ASD · вид <span id="k-num">1</span> из 10</p>
+      <h2 id="t-kitchen" data-in>Один гарнитур, десять&nbsp;характеров</h2>
+      <p class="k-now" data-in><strong id="k-name">Белый глянец</strong><span id="k-sub">AGT панели · белый камень</span></p>
+      <div class="k-chips" id="k-chips" role="group" aria-label="Выберите вид кухни" data-in></div>
+      <div class="k-actions" data-in>
+        <button type="button" class="k-auto" id="k-auto" aria-pressed="true">Остановить показ</button>
+        <a class="k-try" href="#primerka" data-tryon>Примерить на своё фото</a>
+      </div>
+      <p class="legal k-legal" data-in>3D-визуализация. Интерьер и отделка показаны для примера. Подберём цвета, фасады и столешницу под вашу квартиру.</p>
+      <span class="sr-only" id="k-live" aria-live="polite"></span>
+    </div>
   </section>
 
   <div class="transit" id="transit" aria-hidden="true"></div>
@@ -199,6 +225,7 @@
 
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 <script src="assets/site.js"></script>
+<script src="assets/kitchen-scene.js" defer></script>
 <script type="module" src="assets/kvartal3d.js"></script>
 <script type="module">
   // «Примерить кухню на своё фото»: модуль грузится только по нажатию

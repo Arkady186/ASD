@@ -14,17 +14,18 @@
   const phone = matchMedia('(max-width: 899px)');
 
   // Порядок сцен и видео между соседними; обратный путь: файл с суффиксом -back
-  const SCENES = ['sky', 'kvartal', 'dom', 'holl'];
-  const VIDEO = { 'sky>kvartal': 'sky-to-kvartal', 'kvartal>dom': 'kvartal-to-dom', 'dom>holl': 'dom-to-holl' };
+  const SCENES = ['sky', 'kvartal', 'dom', 'holl', 'kitchen'];
+  const VIDEO = { 'sky>kvartal': 'sky-to-kvartal', 'kvartal>dom': 'kvartal-to-dom', 'dom>holl': 'dom-to-holl', 'holl>kitchen': 'holl-to-kitchen' };
   // Первый кадр перехода совпадает с кадром сцены, из которой он начинается
   const POSTER = {
     sky: 'assets/img/sky.jpg', kvartal: 'assets/img/kvartal.webp',
-    dom: 'assets/img/dom.jpg', holl: 'assets/img/holl.jpg'
+    dom: 'assets/img/dom.jpg', holl: 'assets/img/holl.jpg', kitchen: 'assets/img/kitchen/k0.jpg'
   };
   const CTA = {
     kvartal: ['Изучить дом поближе', '#dom', 'dom'],
     dom: ['Войти в холл', '#holl', 'holl'],
-    holl: ['Записаться на экскурсию', 'tel:+78005550562', null]
+    holl: ['Подняться в квартиру', '#kitchen', 'kitchen'],
+    kitchen: ['Записаться на экскурсию', 'tel:+78005550562', null]
   };
 
   const body = document.body;
@@ -166,6 +167,7 @@
     current = id;
     body.dataset.view = id;
     $$('.nav a[data-go]').forEach(a => a.setAttribute('aria-current', String(a.dataset.go === id)));
+    if (phone.matches) { const cur = $('.nav a[aria-current="true"]'), nav = $('.nav'); if (cur && nav) nav.scrollTo({ left: nav.scrollLeft + cur.getBoundingClientRect().left - nav.getBoundingClientRect().left - 48, behavior: 'smooth' }); }
     const c = CTA[id];
     if (c) {
       const a = $('[data-bar-cta]');
@@ -188,6 +190,8 @@
       if (id === 'dom') centerMedia(id, 0.5);
     }
     if (id === 'kvartal' && window.OP3D) window.OP3D.open();
+    if (id === 'kitchen' && window.OPKitchen) window.OPKitchen.enter();
+    if (id === 'holl' && window.OPKitchen) window.OPKitchen.warm();
     if (id === 'dom') {
       el.classList.add('is-open');
       frameDom(true);
@@ -198,6 +202,7 @@
 
   async function leave(id) {
     hideSpot(true);
+    if (id === 'kitchen' && window.OPKitchen) window.OPKitchen.exit();
     // 3D-генплан: камера возвращается к ракурсу фото, шторка задвигается
     if (id === 'kvartal' && window.OP3D) await window.OP3D.close(true);
     clearFlat();
@@ -669,7 +674,7 @@
 
   addEventListener('keydown', e => {
     if (phone.matches || busy || dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest('input, textarea, select, .facade, .spot')) return;
+    if (e.target.closest('input, textarea, select, .facade, .spot, .k-chips')) return;
     if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go('next'); }
     if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go('prev'); }
   });

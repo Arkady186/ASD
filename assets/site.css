@@ -711,3 +711,53 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .tr-s1 .tr-ghost { width: 100%; flex: none; margin-top: 4px; }
 .tryon.is-busy .tr-panel { opacity: .55; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .tr-scan { animation: none; opacity: 0; } }
+
+/* ---------- Квартира: кухня в десяти видах ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
+.plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.plate .k-still { transition: opacity .5s var(--ease-io); }
+.plate .k-still2 { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.plate .k-still2.is-on { opacity: 1; transition: opacity .9s var(--ease-io); }
+.kitchen-info { bottom: var(--m); width: clamp(300px, 26vw, 380px); display: grid; gap: 14px; }
+.kitchen-info h2 { font-size: clamp(1.625rem, 1.2rem + 1vw, 2.25rem); }
+.k-eyebrow { font-size: var(--step-small); color: var(--muted) !important; letter-spacing: .06em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.kitchen-info h2 + p { margin-top: 0; }
+.k-now { display: grid; gap: 2px; min-height: 3.1em; }
+.k-now strong { font-size: var(--step-lead); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.k-now span { font-size: var(--step-small); color: var(--muted); line-height: 1.35; }
+.k-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.k-chip {
+  position: relative; aspect-ratio: 1; min-height: 44px; padding: 0; border: 0; border-radius: 0; cursor: pointer;
+  background: linear-gradient(135deg, var(--c1) 0 50%, var(--c2) 50% 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  transition: transform .2s var(--ease-out), box-shadow .2s;
+}
+.k-chip:hover { transform: translateY(-2px); }
+.k-chip[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); transform: none; }
+.k-chip::after { content: attr(data-n); position: absolute; left: 4px; bottom: 2px; font-size: 11px; line-height: 1; font-weight: 600; color: #fff; mix-blend-mode: difference; font-variant-numeric: tabular-nums; }
+.k-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: stretch; margin-top: 2px; }
+.k-auto, .k-try { min-height: 48px; padding: 10px 16px; font-size: var(--step-small); font-weight: 600; line-height: 1.2; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; border-radius: 0; transition: background-color .2s, transform .2s var(--ease-out); }
+.k-auto { background: transparent; color: var(--ink); border: 1px solid rgba(255, 255, 255, .28); }
+.k-auto:hover { background: rgba(255, 255, 255, .08); }
+.k-try { background: var(--accent); color: var(--accent-ink); border: 0; }
+.k-try:hover { background: var(--accent-hover); transform: translateY(-2px); }
+.k-legal { color: var(--muted) !important; }
+.holl-up { margin-top: 24px; }
+/* после появления слои карточки не держим отдельными: поверх WebGL-холста они давали артефакты */
+@media (prefers-reduced-motion: no-preference) { .js .view-kitchen.is-in [data-in] { animation-fill-mode: backwards; } }
+.no-js .k-chips, .no-js .k-actions { display: none; }
+@media (max-width: 899px) {
+  .js .view-kitchen.is-active { display: flex; flex-direction: column; }
+  .js .view-kitchen.is-active > * { flex-shrink: 0; }
+  .js .view-kitchen .media { height: 56svh; margin-top: var(--bar-h); overflow: hidden; }
+  /* кадр шире экрана: показываем правую часть, где кухня и остров */
+  .js .view-kitchen .plate { margin-left: min(0px, calc((100vw - 56svh * 1.7778) * .92)); }
+  .kitchen-info { width: auto; padding: 22px var(--m) 40px; gap: 12px; }
+  .k-chips { gap: 6px; }
+  .k-actions { grid-template-columns: 1fr; }
+  /* пунктов меню стало больше: на узком экране меню листается вбок */
+  .bar { grid-template-columns: auto minmax(0, 1fr); }
+  .nav { justify-self: stretch; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-right: 4px; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: none; }
+}
