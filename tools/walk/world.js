@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from '../../assets/vendor/jsm/geometries/RoundedBo
 import * as TX from './tex.js';
 import { buildKitchen, STYLES } from './kitchen.js';
 import { buildHall } from './hall.js';
+import { leafGeo } from './props.js';
 import { sampleCam, exposureAt, doorAt, weights, DUR, HERO } from './path.js';
 
 const V3 = THREE.Vector3;
@@ -52,7 +53,7 @@ export async function buildWorld(renderer, { W = 1280, H = 720 } = {}) {
   const spot = new THREE.SpotLight('#FFE0B5', 0, 22, 0.9, 0.8, 1.4); spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.03; scene.add(spot, spot.target);
 
   /* ======================== КВАРТИРА ======================== */
-  const apt = new THREE.Group(); apt.position.y = ROOM.FL; scene.add(apt);
+  const apt = new THREE.Group(); apt.name = 'apt'; apt.position.y = ROOM.FL; scene.add(apt);
   const { X0, X1, Z0, Z1, H: RH, win, door } = ROOM;
   const plasterT = T(TX.plaster('#EBE0CF'), 1 / 2.0);
   const wallMat = M({ map: plasterT, roughness: 0.92 });
@@ -110,7 +111,7 @@ export async function buildWorld(renderer, { W = 1280, H = 720 } = {}) {
   const spots = [];
   for (let x = -7.8; x < -1; x += 1.5) for (const z of [-8.3, -5.9, -4.5]) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.05, 20), glow('#FFE2B8', 3.5)); d.rotation.x = Math.PI / 2; d.position.set(x, RH - 0.001, z); apt.add(d); spots.push(d); }
   // входная дверь (створка с петлями на южной стороне, открывается внутрь)
-  const doorG = new THREE.Group(); doorG.position.set(X1 + 0.02, 0, door.z - door.w / 2 + 0.02); apt.add(doorG);
+  const doorG = new THREE.Group(); doorG.name = 'DOOR'; doorG.position.set(X1 + 0.02, 0, door.z - door.w / 2 + 0.02); apt.add(doorG);
   const dLeaf = add(BX(0.045, door.h - 0.02, door.w - 0.04, 1.2), P({ color: '#5A3C28', roughness: 0.4, clearcoat: 0.35 }), 0, (door.h - 0.02) / 2, (door.w - 0.04) / 2, doorG);
   add(BX(0.06, 0.012, 0.16), new THREE.MeshStandardMaterial({ color: '#C9A66B', metalness: 1, roughness: 0.28 }), -0.05, 1.02, (door.w - 0.04) - 0.1, doorG);
   add(BX(0.2, 0.02, 0.02), new THREE.MeshStandardMaterial({ color: '#C9A66B', metalness: 1, roughness: 0.28 }), -0.09, 1.02, (door.w - 0.04) - 0.17, doorG);
@@ -123,12 +124,23 @@ export async function buildWorld(renderer, { W = 1280, H = 720 } = {}) {
   const kStyle = i => K.setStyle(i);
 
   /* ---------- мебель гостиной ---------- */
-  const leaf = M({ color: '#5E8447', roughness: 0.65, side: THREE.DoubleSide }), leaf2 = M({ color: '#6F9455', roughness: 0.65, side: THREE.DoubleSide });
+  const leafMats = ['#4F7A3E', '#5E8A46', '#6A9650', '#527F40'].map(c => M({ color: c, roughness: 0.42, side: THREE.DoubleSide }));
+  const trunkM = M({ color: '#6B5A48', roughness: 0.85 });
   function plant(x, z, s = 1, y = 0, potC = '#D8D0C2', n = 22) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); apt.add(g);
-    add(new THREE.CylinderGeometry(0.2, 0.15, 0.42, 28), M({ color: potC, roughness: 0.6 }), 0, 0.21, 0, g);
-    add(new THREE.CylinderGeometry(0.19, 0.19, 0.02, 24), M({ color: '#3A2B20', roughness: 1 }), 0, 0.41, 0, g, false, false);
-    for (let i = 0; i < n; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 8), i % 2 ? leaf : leaf2); l.scale.set(1, 0.13, 0.52); const a = i / n * Math.PI * 2 * 1.7, r = 0.1 + TX.rnd() * 0.22; l.position.set(Math.cos(a) * r, 0.62 + TX.rnd() * 0.95, Math.sin(a) * r); l.rotation.set(TX.rnd() * 0.9 - 0.45, -a, 0.55 + TX.rnd() * 0.6); l.castShadow = true; g.add(l); }
+    // кашпо: рельефный керамический горшок с поддоном и землёй
+    const pp = [[0, 0], [0.13, 0], [0.15, 0.012], [0.175, 0.2], [0.205, 0.4], [0.21, 0.42], [0.195, 0.415], [0.0, 0.4]].map(p => new THREE.Vector2(p[0], p[1]));
+    add(new THREE.LatheGeometry(pp, 40), M({ color: potC, roughness: 0.55 }), 0, 0.0, 0, g);
+    add(new THREE.CircleGeometry(0.195, 28).rotateX(-Math.PI / 2), M({ color: '#2C2018', roughness: 1 }), 0, 0.39, 0, g, false, false);
+    // ствол и ветви
+    const h = 0.9 + 0.5 * (n / 22);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.022, h, 10), trunkM); trunk.position.y = 0.39 + h / 2; trunk.castShadow = true; g.add(trunk);
+    for (let i = 0; i < n; i++) {
+      const t = 0.35 + 0.65 * (i / n), az = i * 2.399 + TX.rnd() * 0.5, y0 = 0.39 + t * h, big = 0.22 + 0.12 * TX.rnd(), tilt = 0.9 + TX.rnd() * 0.7;
+      const lg = new THREE.Group(); lg.position.set(0, y0, 0); lg.rotation.y = az; g.add(lg);
+      const pet = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.1, 6), trunkM); pet.position.set(0, 0.02, 0.045); pet.rotation.x = 1.15; lg.add(pet);
+      const lf = new THREE.Mesh(leafGeo(big, big * 0.68, 0.32, 0.3), leafMats[i % 4]); lf.position.set(0, 0.04, 0.095); lf.rotation.x = tilt; lf.rotation.z = (TX.rnd() - 0.5) * 0.3; lf.castShadow = true; lg.add(lf);
+    }
     return g;
   }
   { // диван: серо-бежевый букле у южной стены

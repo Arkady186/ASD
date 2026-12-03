@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../../assets/vendor/jsm/geometries/RoundedBoxGeometry.js';
 import * as TX from './tex.js';
+import { leafGeo } from './props.js';
 
 export const HALL = { X0: -2.2, X1: 2.2, Z0: -9.0, Z1: 5.5, H: 3.0 };
 export const STAIR = { X0: -0.5, X1: 2.2, Z0: -13.2, Z1: -9.0, H: 6.0, f1x0: 0.95, f1x1: 2.2, f2x0: -0.5, f2x1: 0.7, riser: 1 / 6, tread: 0.28 };
@@ -107,10 +108,22 @@ export function buildHall({ scene, M, P, T, glow }) {
     const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 32), M({ color: '#1F1D1B', metalness: 0.6, roughness: 0.4 })); tb.position.set(0.0, 0.5, 0.65); tb.userData.t = 1; g.add(tb);
     [0, 2.1, 4.2].forEach(a => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 6), M({ color: '#1F1D1B' })); l.position.set(Math.cos(a) * 0.15, 0.25, 0.65 + Math.sin(a) * 0.15); g.add(l); }); }
   const leafM = [M({ color: '#4F7A3E', roughness: 0.55, side: THREE.DoubleSide }), M({ color: '#648A47', roughness: 0.55, side: THREE.DoubleSide })];
+  const trunkM = M({ color: '#6B5A48', roughness: 0.85 });
+  const leafM2 = ['#4F7A3E', '#5E8A46', '#6A9650', '#527F40'].map(c => M({ color: c, roughness: 0.42, side: THREE.DoubleSide }));
+  function leafPlant(parent, cx, cy, cz, n, h, size) { // ствол + крупные листья с черенками
+    const g = new THREE.Group(); g.position.set(cx, cy, cz); parent.add(g);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.01 * size, 0.02 * size, h, 8), trunkM); trunk.position.y = h / 2; g.add(trunk);
+    for (let i = 0; i < n; i++) {
+      const t = 0.3 + 0.7 * (i / n), az = i * 2.399 + TX.rnd() * 0.5, big = (0.2 + 0.12 * TX.rnd()) * size, tilt = 0.9 + TX.rnd() * 0.7;
+      const lg = new THREE.Group(); lg.position.set(0, t * h, 0); lg.rotation.y = az; g.add(lg);
+      const lf = new THREE.Mesh(leafGeo(big, big * 0.68, 0.32, 0.3), leafM2[i % 4]); lf.position.set(0, 0.0, 0.05 * size); lf.rotation.x = tilt; lf.castShadow = true; lg.add(lf);
+    }
+    return g;
+  }
   function plant(x, z, s, n = 30, potC = '#26231F') {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); root.add(g);
     const pot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.5), M({ color: potC, roughness: 0.5, metalness: 0.3 })); pot.position.y = 0.275; pot.castShadow = true; g.add(pot);
-    for (let i = 0; i < n; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 8), leafM[i % 2]); l.scale.set(1, 0.12, 0.5); const a = i / n * Math.PI * 2 * 1.8, r = 0.06 + TX.rnd() * 0.24; l.position.set(Math.cos(a) * r, 0.7 + TX.rnd() * 1.0, Math.sin(a) * r); l.rotation.set(TX.rnd() * 0.9 - 0.45, -a, 0.5 + TX.rnd() * 0.6); l.castShadow = true; g.add(l); }
+    leafPlant(g, 0, 0.55, 0, Math.round(n * 0.6), 1.15, 1.0);
   }
   plant(X0 + 0.5, -3.55, 1.0); plant(X0 + 0.45, 4.9, 1.5, 44); plant(X1 - 0.4, 5.0, 1.2, 36);
 
@@ -168,7 +181,7 @@ export function buildHall({ scene, M, P, T, glow }) {
     [-11.55, -12.85].forEach(z => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.26, 16), new THREE.MeshStandardMaterial({ color: '#F5E7CC', emissive: '#FFC47A', emissiveIntensity: 1.8 })); b.position.set(S.X0 + 0.08, 3.25, z); core.add(b); });
     const cons = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.9), M({ map: tex.slats, roughness: 0.5 })); cons.position.set(S.X0 + 0.17, 2.1, -12.2); core.add(cons);
     [[-0.1, -0.4], [-0.1, 0.4]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.58, 0.02), M({ color: '#1F1D1B', metalness: 0.5 })); l.position.set(S.X0 + 0.17 + x * 0, 1.8, -12.2 + z); core.add(l); });
-    for (let i = 0; i < 14; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), leafM[i % 2]); l.scale.set(1, 0.14, 0.5); const a = i / 14 * 6.28 * 1.6, r = 0.05 + TX.rnd() * 0.1; l.position.set(S.X0 + 0.17 + Math.cos(a) * r, 2.45 + TX.rnd() * 0.4, -12.2 + Math.sin(a) * r); l.rotation.set(TX.rnd() - 0.5, -a, 0.5 + TX.rnd() * 0.5); core.add(l); }
+    leafPlant(core, S.X0 + 0.17, 2.4, -12.2, 9, 0.35, 0.55);
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.16, 20), M({ color: '#E3DACB', roughness: 0.6 })); pot.position.set(S.X0 + 0.17, 2.2, -12.2); core.add(pot);
   }
 
@@ -205,7 +218,7 @@ export function buildHall({ scene, M, P, T, glow }) {
     [0.0, 1.7].forEach(x => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.7, 0.02), LED); s.position.set(x, Uy + 1.4, Uz1 - 0.02); up.add(s); });
     const ct = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.32), M({ color: '#E8DFCF', roughness: 0.5 })); ct.position.set(0.85, Uy + 0.78, Uz1 - 0.2); up.add(ct); [-0.5, 0.5].forEach(x => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.76, 0.28), M({ color: '#1F1D1B', metalness: 0.5 })); l.position.set(0.85 + x, Uy + 0.38, Uz1 - 0.2); up.add(l); });
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.26, 24), new THREE.MeshStandardMaterial({ color: '#F5E7CC', emissive: '#FFC47A', emissiveIntensity: 1.5 })); lamp.position.set(0.5, Uy + 0.96, Uz1 - 0.2); up.add(lamp);
-    for (let i = 0; i < 16; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), leafM[i % 2]); l.scale.set(1, 0.14, 0.5); const a = i / 16 * 6.28 * 1.6, r = 0.05 + TX.rnd() * 0.12; l.position.set(1.2 + Math.cos(a) * r, Uy + 1.1 + TX.rnd() * 0.55, Uz1 - 0.2 + Math.sin(a) * r); l.rotation.set(TX.rnd() - 0.5, -a, 0.5 + TX.rnd() * 0.5); up.add(l); }
+    leafPlant(up, 1.2, Uy + 1.0, Uz1 - 0.2, 10, 0.42, 0.55);
     const pot2 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.2, 20), M({ color: '#26231F', roughness: 0.5 })); pot2.position.set(1.2, Uy + 0.9, Uz1 - 0.2); up.add(pot2);
     // двери соседей
     [-7.0, -5.0].forEach(z => box(up, 0.05, 2.1, 0.95, mk.dark, Ux1 - 0.03, Uy + 1.05, z, false, 0));

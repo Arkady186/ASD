@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../../assets/vendor/jsm/geometries/RoundedBoxGeometry.js';
 import { tex, rnd, marbleCanvas, woodCanvas } from './tex.js';
 import { speckCanvas, concreteCanvas, frameCanvas } from '../../assets/apartment3d.js';
+import { coffeeMachine, utensilCrock } from './props.js';
 
 const V3 = THREE.Vector3;
 
@@ -146,10 +147,16 @@ export function buildKitchen(ctx) {
   const decor = new THREE.Group(); g.add(decor);
   const cer = M({ color: '#E7E0D2', roughness: 0.5 });
   [[bx + 0.2, 0.14, 0.28], [bx + 0.42, 0.1, 0.2]].forEach(([x, r, h], i) => { const j = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r * 0.85, h, 32), i ? M({ color: '#8E9B87', roughness: 0.5 }) : cer); j.position.set(x, TOP + h / 2, Z_N + 0.14); j.castShadow = true; decor.add(j); });
-  { // кофемашина
-    const cm = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.38, 0.38, 3, 0.03), black); cm.position.set(hobX0 + 2.4, TOP + 0.19, Z_N + 0.24); cm.castShadow = true; decor.add(cm);
-    const cs = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.18), steel); cs.position.set(hobX0 + 2.4, TOP + 0.01, Z_N + 0.42); decor.add(cs);
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.03, 0.07, 20), cer); cup.position.set(hobX0 + 2.4, TOP + 0.06, Z_N + 0.42); decor.add(cup);
+  { // кофемашина (рожковая) с чашками и ёмкость с приборами
+    const ceramic = P({ color: '#F4F0E8', roughness: 0.16, clearcoat: 0.7, clearcoatRoughness: 0.08 });
+    const coffee = M({ color: '#3A2214', roughness: 0.22 });
+    const glass = new THREE.MeshPhysicalMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.15, roughness: 0.02, depthWrite: false });
+    const water = new THREE.MeshStandardMaterial({ color: '#CFE4EE', transparent: true, opacity: 0.55, roughness: 0.05, depthWrite: false });
+    const wood = M({ color: '#8A6644', roughness: 0.5 });
+    const cm = coffeeMachine({ steel, black, ceramic, coffee, glass, water, brassM: brass, rubber: M({ color: '#161616', roughness: 0.9 }), wood });
+    cm.position.set(hobX0 + 2.4, TOP, Z_N + 0.25); cm.rotation.y = 0.0; decor.add(cm);
+    const cr = utensilCrock({ ceramic: P({ color: '#D9D2C3', roughness: 0.45, clearcoat: 0.3 }), wood, steel, black: M({ color: '#222', roughness: 0.6 }) });
+    cr.position.set(hobX0 + 1.22, TOP, Z_N + 0.12); decor.add(cr);
   }
   { // разделочная доска у фартука и ваза с ветками
     const bd = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.025, 0.28, 2, 0.01), M({ color: '#A98258', roughness: 0.6 })); bd.position.set(hobX0 + 2.95, TOP + 0.017, Z_N + 0.16); bd.rotation.x = -0.0; decor.add(bd);

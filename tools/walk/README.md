@@ -1,14 +1,27 @@
 # Фильм «холл → лестница → квартира → кухня»
 
-Процедурная 3D-сцена (three.js), которая снимается покадрово в headless Chromium и кодируется в mp4.
-Это исходники для `assets/video/holl-to-kitchen*.mp4` и `assets/img/kitchen/*`; сайту они не нужны.
+Сцена собрана процедурно в three.js, а **кадры считает Blender Cycles** (трассировка лучей: мягкий свет, глубина резкости,
+размытие движения), поэтому картинка выглядит как съёмка, а не как игра. Это исходники для `assets/video/holl-to-kitchen*.mp4`
+и `assets/img/kitchen/*`; сайту они не нужны.
 
-- `world.js`, `hall.js`, `kitchen.js`, `tex.js`: мир, холл с лестницей, кухня (10 стилей), текстуры
+## Сцена (three.js)
+- `world.js`, `hall.js`, `kitchen.js`, `tex.js`: мир, холл с лестницей, квартира, кухня (10 стилей), текстуры
+- `props.js`: кофемашина (портафильтр, манометр, паровая трубка, прозрачный бак, поддон), чашки, подставка с утварью, листья растений
 - `path.js`: путь камеры, дверь, свет по пространствам
-- `harness.js` + `walk.html`: рендер кадра (`window.frame`) и карта дверей (`window.idmap`)
-- `render.js`: все кадры фильма (`node tools/walk/render.js <dir> <worker> <workers>`)
-- `stills.js`: 10 финальных кадров кухни и карта дверей
-- `encode.sh`: сборка mp4 вперёд и назад (в начале растворение из фото холла)
+- `export.html`, `export.js`, `export_run.js`: выгрузка сцены в glTF (`NODE_PATH=$(npm root -g) node export_run.js <out> 0,1,…,9`),
+  пишет `cams.json` (камера по кадрам), `lamps.json` (светильники), `scene<стиль>.glb`
+- `harness.js` + `walk.html`, `render.js`, `stills.js`: прежний WebGL-рендер, остался для карты дверей (`stills.js` строит `map.png`)
 
-Запуск: `python3 -m http.server 8801` в корне репозитория, затем скрипты выше (нужны playwright и ffmpeg).
-Math.random в walk.html подменён детерминированным генератором, чтобы кадры из разных процессов совпадали.
+## Рендер (Blender, каталог `blender/`)
+Нужны `pip install bpy OpenEXR opencv-python`, ffmpeg и HDRI `pedestrian_overpass_1k.hdr` (Poly Haven, CC0; лежит в three.js examples)
+в `/home/claude/bl/hdri`.
+
+- `common.py`, `scene.py`: импорт glb, материалы, свет (солнце + небо Нишита, споты из потолка, лампы), камера (f/4.5), ключи кадров
+- `render_video.py <out> 800 450 6 <mod> <rem> 1`: кадры фильма в OpenEXR (запускать два процесса, `rem` = 0 и 1)
+- `still_k.py <out> 1600 900 20 <стили> 1`: 10 финальных видов кухни (камера последнего кадра, f/9)
+- `tm.py`, `grade.py`: тон-маппинг (ACES), экспозиция по пространствам, свечение, виньетка → JPG
+- `queue.sh`: дожидается всех кадров и считает стили кухни
+
+## Сборка
+`encode.sh <папка с f%04d.jpg> <out>`: растворение из фото холла в начале, шумоподавление, апскейл до 1280×720,
+растворение в `k0.jpg` в конце, зерно; mp4 вперёд и назад.
