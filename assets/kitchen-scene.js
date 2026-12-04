@@ -79,7 +79,7 @@
     im.decoding = 'async';
     im.onload = () => res(im);
     im.onerror = () => res(null);
-    im.src = key === 'map' ? `${BASE}map.png` : `${BASE}k${key}.jpg`;
+    im.src = key === 'map' ? `${BASE}map.png?v=3` : `${BASE}k${key}.jpg?v=3`;
   }));
 
   let warmed = false;
@@ -282,7 +282,7 @@ void main(){
       warm();
       syncAutoBtn();
       // начинаем с первого вида, он совпадает с последним кадром видео
-      if (cur !== 0 && !anim) { cur = want = 0; still.src = `${BASE}k0.jpg`; cvs.hidden = true; if (gl) gl.has = -1; ui(0, false); }
+      if (cur !== 0 && !anim) { cur = want = 0; still.src = `${BASE}k0.jpg?v=3`; cvs.hidden = true; if (gl) gl.has = -1; ui(0, false); }
       clearTimeout(timer);
       timer = setTimeout(() => { if (auto && active) go(1, false); }, 2600);
     },

@@ -19,7 +19,7 @@
   // Первый кадр перехода совпадает с кадром сцены, из которой он начинается
   const POSTER = {
     sky: 'assets/img/sky.jpg', kvartal: 'assets/img/kvartal.webp',
-    dom: 'assets/img/dom.jpg', holl: 'assets/img/holl.jpg', kitchen: 'assets/img/kitchen/k0.jpg'
+    dom: 'assets/img/dom.jpg', holl: 'assets/img/holl.jpg', kitchen: 'assets/img/kitchen/k0.jpg?v=3'
   };
   const CTA = {
     kvartal: ['Изучить дом поближе', '#dom', 'dom'],
@@ -49,7 +49,7 @@
       v.setAttribute('playsinline', '');
       v.preload = 'none';
       v.poster = POSTER[from];
-      v.src = `assets/video/${name}.mp4`;
+      v.src = `assets/video/${name}.mp4${name.startsWith('holl-to-kitchen') ? '?v=3' : ''}`;
       transit.appendChild(v);
       videos[name] = v;
     }
