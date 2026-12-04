@@ -144,8 +144,8 @@ export async function buildWorld(renderer, { W = 1280, H = 720 } = {}) {
     return g;
   }
   { // диван: серо-бежевый букле у южной стены
-    const sx = -5.2, sz = Z1 - 0.55, boucle = M({ map: T(TX.fabric('#BDB2A0', 512, 3), 3), color: '#fff', roughness: 1 });
-    const S = new THREE.Group(); S.position.set(sx, 0, sz); apt.add(S);
+    const sx = -5.2, sz = Z1 - 0.52, boucle = M({ map: T(TX.fabric('#BDB2A0', 512, 3), 3), color: '#fff', roughness: 1 });
+    const S = new THREE.Group(); S.position.set(sx, 0, sz); S.rotation.y = Math.PI; apt.add(S); // спинка у стены, сиденье смотрит в комнату
     const rb = (w, h, d, x, y, z, r, mat = boucle) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, r), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; S.add(m); return m; };
     rb(2.7, 0.18, 1.0, 0, 0.17, 0, 0.04, M({ color: '#3A3026', roughness: 0.6 })); // основание
     rb(2.7, 0.32, 0.98, 0, 0.36, 0.0, 0.05); // рама сиденья
@@ -158,8 +158,8 @@ export async function buildWorld(renderer, { W = 1280, H = 720 } = {}) {
     const th = rb(0.7, 0.06, 0.44, 1.2, 0.84, 0.18, 0.03, M({ map: T(TX.fabric('#B7835A', 256, 6), 2), color: '#fff', roughness: 1 })); th.rotation.set(0.1, 0.3, -0.35);
   }
   { // журнальный стол (дуб + тёмная ножка), книги, свеча, ваза с сухоцветами
-    const tx = -5.0, tz = -5.35, g = new THREE.Group(); g.position.set(tx, 0, tz); apt.add(g);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.04, 48), P({ map: T(TX.woodCanvas('#B28A5E', 512, false), 1), roughness: 0.4, clearcoat: 0.3 })); top.position.y = 0.4; top.castShadow = top.receiveShadow = true; g.add(top);
+    const tx = -5.0, tz = -5.5, g = new THREE.Group(); g.position.set(tx, 0, tz); apt.add(g);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 48), P({ map: T(TX.woodCanvas('#B28A5E', 512, false), 1), roughness: 0.4, clearcoat: 0.3 })); top.position.y = 0.4; top.castShadow = top.receiveShadow = true; g.add(top);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.38, 36), M({ color: '#26231F', roughness: 0.55 })); base.position.y = 0.19; base.castShadow = true; g.add(base);
     const bk = (w, d, y, c, r) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), M({ color: c, roughness: 0.7 })); b.position.set(-0.1, y, 0.0); b.rotation.y = r; b.castShadow = true; g.add(b); };
     bk(0.3, 0.22, 0.44, '#C9B8A0', 0.2); bk(0.26, 0.2, 0.48, '#7F8D78', 0.05);
@@ -172,10 +172,10 @@ export async function buildWorld(renderer, { W = 1280, H = 720 } = {}) {
   { // ковёр: кремовый с узкой каймой
     const [c, g] = TX.cv(1024); g.fillStyle = '#E6DCC9'; g.fillRect(0, 0, 1024, 1024); g.strokeStyle = '#B9A687'; g.lineWidth = 14; g.strokeRect(60, 60, 904, 904); g.lineWidth = 4; g.strokeRect(90, 90, 844, 844);
     for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(${TX.rnd() > 0.5 ? '255,255,255' : '90,70,40'},${0.05 * TX.rnd()})`; g.fillRect(TX.rnd() * 1024, TX.rnd() * 1024, 2, 2); }
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.3), M({ map: TX.tex(c, { rep: false }), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(-5.1, 0.006, -5.2); rug.receiveShadow = true; apt.add(rug);
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.3), M({ map: TX.tex(c, { rep: false }), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(-5.1, 0.006, -5.3); rug.receiveShadow = true; apt.add(rug);
   }
   { // кресло у окна + торшер + растение
-    const g = new THREE.Group(); g.position.set(-7.75, 0, -4.7); g.rotation.y = Math.PI / 2 * 0 + 0.9; apt.add(g);
+    const g = new THREE.Group(); g.position.set(-7.75, 0, -4.7); g.rotation.y = 1.85; apt.add(g); // спинка к окну, сиденье к журнальному столу
     const cream = M({ map: T(TX.fabric('#E7DFD0', 512, 3), 3), color: '#fff', roughness: 1 });
     const rb = (w, h, d, x, y, z, r) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, r), cream); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
     rb(0.8, 0.22, 0.78, 0, 0.36, 0, 0.1); rb(0.8, 0.5, 0.2, 0, 0.62, -0.32, 0.1); rb(0.18, 0.28, 0.78, -0.4, 0.5, 0, 0.07); rb(0.18, 0.28, 0.78, 0.4, 0.5, 0, 0.07);
@@ -207,7 +207,7 @@ export async function buildWorld(renderer, { W = 1280, H = 720 } = {}) {
     const seatM = M({ map: T(TX.fabric('#CFC3AE', 256, 3), 2), color: '#fff', roughness: 1 }), legM = M({ color: '#B28A5E', roughness: 0.5 });
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.5, c = new THREE.Group(); c.position.set(Math.cos(a) * 0.78, 0, Math.sin(a) * 0.78); c.rotation.y = -a - Math.PI / 2; g.add(c);
       const s = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.06, 0.44, 3, 0.025), seatM); s.position.y = 0.46; s.castShadow = true; c.add(s);
-      const b = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.34, 0.05, 3, 0.02), seatM); b.position.set(0, 0.72, 0.2); b.rotation.x = -0.12; b.castShadow = true; c.add(b);
+      const b = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.34, 0.05, 3, 0.02), seatM); b.position.set(0, 0.72, -0.2); b.rotation.x = -0.12; b.castShadow = true; c.add(b);
       [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.44, 8), legM); l.position.set(x, 0.22, z); c.add(l); }); }
     const ts = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.07, 0.01, 28), M({ color: '#E8E1D3' })); ts.position.set(0.1, 0.765, 0.05); g.add(ts);
     // подвес-купол над столом
