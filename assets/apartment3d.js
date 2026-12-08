@@ -9,6 +9,7 @@ import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from './vendor/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
+import { loadPeople, WALK_SPEED } from './people3d.js?v=4';
 
 const V3 = THREE.Vector3;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -429,7 +430,7 @@ export function createApartment(renderer, opts = {}) {
   const bpMat = () => new THREE.LineBasicMaterial({ color: BLUE, transparent: true, opacity: 0, depthWrite: false });
   const blueprint = new THREE.Group(); scene.add(blueprint);
   kParts.forEach(p => {
-    _b.setFromObject(p.obj); _b.getCenter(_c);
+    _b.setFromObject(p.obj); _b.getCenter(_c); p.c = _c.clone();
     const side = _c.x < -2.3 && _c.z > -1.6;
     p.off = side ? new V3(0.7, 0.1, 0) : new V3(0, 0.1, 0.7);
     const segs = [];
@@ -477,43 +478,48 @@ export function createApartment(renderer, opts = {}) {
   ];
   const showDim = (d, k) => { d.visible = k > 0.001; const { ln, lb } = d.userData; ln.material.opacity = k; lb.material.opacity = k; ln.scale.setScalar(1); };
 
-  // люди: заказчик, замерщик ASD, два монтажника
-  const skinM = M({ color: '#E2B894', roughness: 0.7 });
-  function person({ shirt, pants, hair = '#3B2A20', cap = null }) {
-    const g = new THREE.Group(), m = (c, r = 0.85) => M({ color: c, roughness: r });
-    const shirtM = m(shirt), pantsM = m(pants), shoeM = m('#1E1E1E', 0.6);
-    const leg = (x) => { const p = new THREE.Group(); p.position.set(x, 0.9, 0); const l = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.72, 4, 10), pantsM); l.position.y = -0.43; p.add(l); const s = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.08, 0.26, 2, 0.03), shoeM); s.position.set(0, -0.86, 0.05); p.add(s); g.add(p); return p; };
-    const arm = (x) => { const p = new THREE.Group(); p.position.set(x, 1.44, 0); const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.5, 4, 10), shirtM); a.position.y = -0.3; p.add(a); const h = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), skinM); h.position.y = -0.6; p.add(h); g.add(p); return p; };
-    const legL = leg(-0.1), legR = leg(0.1);
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.42, 6, 16), shirtM); torso.scale.set(1.12, 1, 0.72); torso.position.y = 1.2; g.add(torso);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 12), skinM); neck.position.y = 1.55; g.add(neck);
-    const head = new THREE.Group(); head.position.y = 1.67; g.add(head);
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 16), skinM); hd.scale.set(0.95, 1.1, 1); head.add(hd);
-    const hr = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), m(hair, 0.9)); hr.position.set(0, 0.02, -0.01); head.add(hr);
-    if (cap) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.115, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), m(cap, 0.7)); c.position.y = 0.03; head.add(c); const v = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), m(cap, 0.7)); v.position.set(0, 0.03, 0.06); head.add(v); }
-    const armL = arm(-0.24), armR = arm(0.24);
-    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    g.visible = false; scene.add(g);
-    return { g, legL, legR, armL, armR, head, torso };
-  }
-  const client = person({ shirt: '#9DB4C8', pants: '#3A3F4A', hair: '#5A3B26' });
-  const measurer = person({ shirt: '#2F3A33', pants: '#2A2C30', hair: '#2A2420', cap: '#8FA68E' });
-  const inst1 = person({ shirt: '#8FA68E', pants: '#2A2C30', cap: '#2F3A33' }), inst2 = person({ shirt: '#8FA68E', pants: '#2A2C30', cap: '#2F3A33' });
-  // планшет и лазерный дальномер замерщика
-  const tablet = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.012, 0.27, 2, 0.006), M({ color: '#1C1C1E', roughness: 0.3 })); tablet.position.set(0.02, -0.6, 0.12); tablet.rotation.x = 0.5; measurer.armL.add(tablet);
-  const meter = new THREE.Mesh(box(0.05, 0.03, 0.11), M({ color: '#D9A441', roughness: 0.5 })); meter.position.set(0, -0.62, 0.04); measurer.armR.add(meter);
+  // люди: заказчица, замерщик ASD, два монтажника — настоящие скелетные модели (assets/people3d.js)
+  const PPL = {};                                   // заполняется после загрузки
+  const DOOR_OUT = [-2.2, 2.85], DOOR_IN = [-2.2, 1.35];
+  const along = (path, speed, t) => {                // положение на ломаной через t секунд
+    let rem = Math.max(0, t) * speed, h = null;
+    for (let i = 1; i < path.length; i++) {
+      const dx = path[i][0] - path[i - 1][0], dz = path[i][1] - path[i - 1][1], Ln = Math.hypot(dx, dz);
+      if (Ln > 1e-6) h = Math.atan2(dx, dz);
+      if (rem <= Ln) { const k = Ln > 0 ? rem / Ln : 1; return { x: path[i - 1][0] + dx * k, z: path[i - 1][1] + dz * k, h, done: false }; }
+      rem -= Ln;
+    }
+    const e = path[path.length - 1]; return { x: e[0], z: e[1], h, done: true };
+  };
+  const plen = path => { let s = 0; for (let i = 1; i < path.length; i++) s += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); return s; };
+  const WALK = WALK_SPEED;
+  // предметы в руках
+  const tablet = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.012, 0.27, 2, 0.006), M({ color: '#1C1C1E', roughness: 0.3 })); tablet.visible = false; tablet.castShadow = true; scene.add(tablet);
+  { const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.25), new THREE.MeshBasicMaterial({ color: '#CFE3FF' })); scr.rotation.x = -Math.PI / 2; scr.position.y = 0.0066; tablet.add(scr); }
+  const meter = new THREE.Mesh(box(0.05, 0.035, 0.12), M({ color: '#D9A441', roughness: 0.5 })); meter.visible = false; meter.castShadow = true; scene.add(meter);
   const laser = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(), new V3(0, 0, 1)]), new THREE.LineBasicMaterial({ color: '#FF2A2A', transparent: true, opacity: 0.9 }));
   laser.visible = false; laser.renderOrder = 7; scene.add(laser);
   const dot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), new THREE.MeshBasicMaterial({ color: '#FF3B3B' })); dot.visible = false; scene.add(dot);
-
-  const walkTo = (P, from, to, k, t) => { // проход по прямой с шагом
-    const x = lerp(from[0], to[0], easeIO(k)), z = lerp(from[1], to[1], easeIO(k));
-    P.g.position.set(x, 0, z);
-    if (k < 1) { P.g.rotation.y = Math.atan2(to[0] - from[0], to[1] - from[1]); const s = Math.sin(t * 7.5) * 0.45; P.legL.rotation.x = s; P.legR.rotation.x = -s; P.armL.rotation.x = -s * 0.7; P.armR.rotation.x = s * 0.7; }
-    return k >= 1;
-  };
-  const still = P => { P.legL.rotation.x = P.legR.rotation.x = 0; };
-  const face = (P, x, z) => { P.g.rotation.y = Math.atan2(x - P.g.position.x, z - P.g.position.z); };
+  const cartonM = M({ color: '#C5A074', roughness: 0.9 }), tapeM = M({ color: '#E3D2B2', roughness: 0.6 });
+  const cartons = [0, 1].map(() => {
+    const g = new THREE.Group(); const b = new THREE.Mesh(box(0.62, 0.34, 0.42), cartonM); b.position.y = 0.17; b.castShadow = b.receiveShadow = true; g.add(b);
+    const tp = new THREE.Mesh(box(0.1, 0.002, 0.43), tapeM); tp.position.y = 0.341; g.add(tp);
+    g.visible = false; scene.add(g); return g;
+  });
+  const _hw = new V3(), _hs = new V3(), _hd = new V3(), _hh = new V3();
+  const R_ = (y, x, z) => new V3(x * Math.cos(y) + z * Math.sin(y), 0, -x * Math.sin(y) + z * Math.cos(y)); // поворот (x,z) на yaw вокруг Y
+  const bodyAt = (P, h = 1.0) => new V3(P.g.position.x, h, P.g.position.z);
+  const actors = () => ['client', 'measurer', 'inst1', 'inst2'].map(k => PPL[k]).filter(Boolean);
+  function show(P, s) {                              // s: {x,z,clip,h?,face?,look?,ts?}
+    if (!P) return;
+    if (!s) { P.g.visible = false; P.wasVis = false; return; }
+    P.g.visible = true; P.g.position.set(s.x, 0, s.z);
+    if (s.face) P.yawTarget = Math.atan2(s.face[0] - s.x, s.face[1] - s.z); else if (s.h != null) P.yawTarget = s.h;
+    if (!P.wasVis) { P.yaw = P.yawTarget; P.wasVis = true; }
+    P.play(s.clip, s.fade == null ? 0.35 : s.fade, s.ts || 1);
+    P.lookAt(s.look || null, 1, 1.0);
+  }
+  loadPeople().then(pp => { Object.assign(PPL, pp); actors().forEach(a => { a.g.visible = false; scene.add(a.g); }); pose(0); }).catch(e => console.warn('people', e));
 
   // речь и пожелания (HTML поверх 3D)
   const ov = opts.overlay || null;
@@ -530,13 +536,186 @@ export function createApartment(renderer, opts = {}) {
     if (!show) return;
     if (el.textContent !== text) el.textContent = text;
     _p.set(P.g.position.x, 2.05, P.g.position.z).project(cam);
-    el.style.transform = `translate(${(_p.x + 1) / 2 * W}px, ${(1 - _p.y) / 2 * H}px) translate(-50%, -100%)`;
+    const mob = W < 760, bw = el.offsetWidth || 240, bh = el.offsetHeight || 56;     // держим реплику в «свободной» зоне экрана
+    const bx = clamp((_p.x + 1) / 2 * W, (mob ? 8 : 336) + bw / 2, W - 8 - bw / 2);
+    const by = clamp((1 - _p.y) / 2 * H, (mob ? 96 : 146) + bh, H - 24);
+    el.style.transform = `translate(${bx}px, ${by}px) translate(-50%, -100%)`;
   }
   function setNotes(n, show) {
     if (!notes) return;
     notes.style.opacity = show ? 1 : 0;
     const html = '<b>Пожелания заказчика</b><ul>' + WISH.slice(0, n).map(w => `<li>${w}</li>`).join('') + '</ul>';
     if (notes.dataset.n !== String(n)) { notes.innerHTML = html; notes.dataset.n = n; }
+  }
+
+  /* ---------- Расписание: люди и монтаж ---------- */
+  const P_GAP = 0.27, P_DUR = 0.8, GAP_ST = 0.95;
+  const IN1 = [DOOR_OUT, [-2.2, 1.3], [-2.05, 0.1]], IN2 = [DOOR_OUT, [-2.2, 1.55], [-1.4, 0.15]], IN_T0 = [0, 0.7];
+  const TARR = [IN_T0[0] + plen(IN1) / WALK, IN_T0[1] + plen(IN2) / WALK];
+  const DROP = 1.1, ASM0 = Math.max(TARR[0], TARR[1]) + DROP + 0.25;
+  const STN = []; let ASM_LEN = 0;
+  { kParts.forEach((p, i) => { p.i = i; const c = p.c; p.side = c.x < -2.3 && c.z > -1.6; p.up = c.y > 1.3 && p.obj !== ledStrip; p.sx = clamp(Math.floor((c.x + 2.6) / 1.25), 0, 2); });
+    const gk = p => (p.obj === ledStrip ? 3 : p.up ? 2 : 1) * 100 + (p.side ? 0 : 1 + p.sx) * 10;
+    const ORDER = kParts.slice().sort((a, b) => gk(a) - gk(b) || a.i - b.i);
+    let tc = 0, last = null;
+    ORDER.forEach(p => {
+      const key = p.obj === ledStrip ? 'led' : (p.up ? 'u' : 'b') + (p.side ? 's' : p.sx);
+      if (key !== last) { if (last !== null) tc += GAP_ST; STN.push({ key, parts: [], up: p.up, side: p.side, sx: p.sx }); last = key; }
+      p.ts = tc; tc += P_GAP; STN[STN.length - 1].parts.push(p);
+    });
+    STN.forEach((s, k) => {
+      s.t0 = s.parts[0].ts; s.t1 = s.parts[s.parts.length - 1].ts + P_DUR;
+      if (s.key === 'led') { const pv = STN[k - 1]; Object.assign(s, { x: pv.x, z: pv.z, fx: pv.fx, fz: pv.fz, axis: pv.axis, clip: 'install_up' }); return; }
+      const cy = s.parts.reduce((a, p) => a + p.c.y, 0) / s.parts.length, cz = s.parts.reduce((a, p) => a + p.c.z, 0) / s.parts.length;
+      s.clip = s.up ? 'install_up' : cy < 0.6 ? 'install_low' : 'install_mid';
+      if (s.side) Object.assign(s, { x: -1.8, z: clamp(cz, -1.3, -0.5), fx: -RX, fz: clamp(cz, -1.3, -0.5), axis: 'z' });
+      else Object.assign(s, { x: -1.975 + 1.25 * s.sx, z: s.up ? -1.28 : -1.02, fx: -1.975 + 1.25 * s.sx, fz: -RZ, axis: 'x' });
+    });
+    ASM_LEN = tc + P_DUR;
+  }
+  const T_END = ASM0 + ASM_LEN;                       // кухня собрана
+  const stand = (s, j) => s.axis === 'x' ? [s.x + (j ? 0.42 : -0.42), s.z] : [s.x, s.z + (j ? 0.42 : -0.42)];
+  const stayClip = (s, j) => (j && s.clip === 'install_low') ? 'install_mid' : s.clip;
+  function workerPlan(j) {
+    const path = j ? IN2 : IN1, end = path[path.length - 1], h0 = Math.atan2(end[0] - path[path.length - 2][0], end[1] - path[path.length - 2][1]);
+    const stays = [{ x: end[0], z: end[1], tin: TARR[j], tout: TARR[j] + DROP, clip: 'install_low', h: h0, wait: 'idle' }];
+    STN.forEach(s => { const [x, z] = stand(s, j); stays.push({ x, z, tin: ASM0 + s.t0 - 0.3, tout: ASM0 + s.t1 + 0.35, clip: stayClip(s, j), face: [s.fx, s.fz] }); });
+    stays.forEach((s, k) => {
+      const n = stays[k + 1]; if (!n) return;
+      const d = Math.hypot(n.x - s.x, n.z - s.z);
+      s.depart = Math.max(s.tout, n.tin - d / WALK);
+    });
+    return { stays, path };
+  }
+  const PLAN = [workerPlan(0), workerPlan(1)];
+  const EXIT_T = [PLAN[0].stays[PLAN[0].stays.length - 1].tout, PLAN[1].stays[PLAN[1].stays.length - 1].tout];
+  const exitPath = (s) => [[s.x, s.z], [-1.3, 0.4], [-2.2, 1.3], DOOR_OUT];
+  function workerState(j, t) {
+    const pl = PLAN[j], t0 = IN_T0[j];
+    if (t < t0) return null;
+    if (t < TARR[j]) { const a = along(pl.path, WALK, t - t0); return { x: a.x, z: a.z, clip: 'walk_carry', h: a.h }; }
+    const st = pl.stays;
+    for (let k = 0; k < st.length; k++) {
+      const s = st[k], n = st[k + 1];
+      if (!n) {
+        if (t < s.tout) return { x: s.x, z: s.z, clip: s.clip, face: s.face, h: s.h };
+        const ep = exitPath(s), a = along(ep, WALK, t - s.tout);
+        return a.done && t > s.tout + plen(ep) / WALK ? null : { x: a.x, z: a.z, clip: 'walk', h: a.h };
+      }
+      if (t < s.depart) return { x: s.x, z: s.z, clip: (k === 0 && t >= s.tout) ? 'idle' : s.clip, face: s.face || [-1.5, -RZ], h: s.h };
+      if (t < n.tin) {
+        const k2 = clamp((t - s.depart) / (n.tin - s.depart), 0, 1), e = k2 * k2 * (3 - 2 * k2), d = Math.hypot(n.x - s.x, n.z - s.z);
+        return { x: lerp(s.x, n.x, e), z: lerp(s.z, n.z, e), clip: 'walk', h: Math.atan2(n.x - s.x, n.z - s.z), ts: clamp(d / Math.max(0.2, n.tin - s.depart) / WALK, 0.7, 1.6) };
+      }
+    }
+    return null;
+  }
+  const STAGE4_END = Math.max(EXIT_T[0] + plen(exitPath(PLAN[0].stays[PLAN[0].stays.length - 1])) / WALK, EXIT_T[1] + plen(exitPath(PLAN[1].stays[PLAN[1].stays.length - 1])) / WALK) + 0.3;
+
+  // стадии 1-3 и 5: заказчица и замерщик
+  const C1 = [DOOR_OUT, [-2.2, 1.3], [-0.6, 0.45], [0.15, -0.45]], M1 = [DOOR_OUT, [-2.2, 1.3], [-1.35, 0.7], [-1.5, 0.0]];
+  const C_END = C1[C1.length - 1], M_END = M1[M1.length - 1];
+  const TM0 = 0.9, TCa = plen(C1) / WALK, TMa = TM0 + plen(M1) / WALK;
+  const TARGETS = [[-1.5, 0.05, -RZ], [-RX, 1.2, -1.2], [RX, 1.3, 0.4], [-RX, 2.2, -RZ]].map(a => new V3(...a));
+  const FIN_C = [-2.35, -0.3], FIN_M = [-1.75, -0.8];
+  const C5 = [DOOR_OUT, [-2.2, 1.2], FIN_C], M5 = [DOOR_OUT, [-2.2, 1.5], [-1.5, 0.3], FIN_M];
+  const C5x = [FIN_C, [-2.2, 1.2], DOOR_OUT], M5x = [FIN_M, [-1.5, 0.3], [-2.2, 1.5], DOOR_OUT], STAY5 = 12.5;
+  const T5C = 0.3, T5M = 1.0, TC5a = T5C + plen(C5) / WALK, TM5a = T5M + plen(M5) / WALK;
+  const KITCHEN_C = new V3(-1.3, 1.1, -2.1);
+  const GREET = 'Здравствуйте! Проходите, сейчас всё покажу';
+  const SAY2 = ['Отличный проект! Именно такую я хотела', 'Цвет и столешница — просто мечта'];
+  const SAY5 = ['Ого! Это же моя кухня! Просто невероятно!', 'Всё точно по проекту. Спасибо, ASD!'];
+  const FX = { laser: null, laserOn: false, tablet: false };
+  const _hm = new V3(), _hc = new V3();
+  function peopleStates(t) {
+    const out = { sayC: '', sayM: '', nNotes: 0 };
+    FX.laser = null; FX.laserOn = false; FX.tablet = false;
+    const { client: Cp, measurer: Mp, inst1: I1, inst2: I2 } = PPL;
+    if (!Cp) return out;
+    if (stage === 1) {
+      const c = along(C1, WALK, t), m = along(M1, WALK, t - TM0);
+      const tm = t - TMa - 0.9, ph = tm >= 0 ? tm % 10 : -1, cyc = tm >= 0 ? Math.floor(tm / 10) : 0, measuring = ph >= 0 && ph < 5.2;
+      // замерщик
+      if (t < TM0) show(Mp, null);
+      else if (!m.done) show(Mp, { x: m.x, z: m.z, clip: 'walk', h: m.h });
+      else if (ph < 0) show(Mp, { x: m.x, z: m.z, clip: 'idle', face: C_END, look: _hc.set(C_END[0], 1.62, C_END[1]) });
+      else if (measuring) {
+        const tg = TARGETS[(cyc * 2 + (ph >= 2.6 ? 1 : 0)) % 4];
+        show(Mp, { x: m.x, z: m.z, clip: 'measure', face: [tg.x, tg.z], look: tg });
+        const w = clamp(ph * 2.2, 0, 1) * clamp((5.2 - ph) * 3, 0, 1) * clamp(((ph % 2.6)) * 3, 0, 1) * clamp((2.6 - (ph % 2.6)) * 3.4, 0, 1);
+        Mp.aimArm('R', tg, Math.max(w, 0.0)); FX.laser = tg; FX.laserOn = w > 0.85; FX.tablet = true;
+      } else {
+        show(Mp, { x: m.x, z: m.z, clip: 'tablet', face: C_END, look: ph > 6.2 ? _hc.set(C_END[0], 1.62, C_END[1]) : null }); FX.tablet = true;
+        out.sayM = ph > 8.4 ? 'Записал. Всё учтём в проекте' : '';
+      }
+      if (!(measuring)) Mp.aimArm('R', null);
+      // заказчица
+      if (!c.done) show(Cp, { x: c.x, z: c.z, clip: 'walk', h: c.h });
+      else if (t < TMa + 0.9 || ph < 0) { show(Cp, { x: c.x, z: c.z, clip: 'talk', face: m.done ? M_END : M1[1], look: _hm.set(m.x, 1.62, m.z) }); out.sayC = GREET; }
+      else if (measuring) show(Cp, { x: c.x, z: c.z, clip: 'idle', face: M_END, look: _hm.set(m.x, 1.62, m.z) });
+      else { show(Cp, { x: c.x, z: c.z, clip: 'talk', face: M_END, look: _hm.set(m.x, 1.62, m.z) }); out.sayC = SAY[(cyc * 2 + Math.floor((ph - 5.2) / 2.4)) % SAY.length]; }
+      out.nNotes = tm >= 5 ? clamp(Math.floor((tm - 5) / 2.2) + 1, 0, WISH.length) : tm >= 0 ? Math.min(cyc * 2, WISH.length) : 0;
+      if (tm >= 5) out.nNotes = clamp(Math.floor((tm - 5) / 2.6) + 1, 0, WISH.length);
+      show(I1, null); show(I2, null);
+    } else if (stage === 2) {
+      show(Cp, { x: C_END[0], z: C_END[1], clip: t < 0.8 ? 'idle' : 'point', face: [KITCHEN_C.x, KITCHEN_C.z], look: KITCHEN_C });
+      const lk = (t % 9) > 5.5;
+      show(Mp, { x: M_END[0], z: M_END[1], clip: 'tablet', face: C_END, look: lk ? _hc.set(C_END[0], 1.62, C_END[1]) : null }); FX.tablet = true; Mp.aimArm('R', null);
+      out.sayC = t > 1.2 ? SAY2[Math.floor((t - 1.2) / 3.4) % SAY2.length] : '';
+      show(I1, null); show(I2, null);
+    } else if (stage === 3) {
+      const pc = [C_END, [-0.6, 0.45], [-2.2, 1.3], DOOR_OUT], pm = [M_END, [-2.2, 1.3], DOOR_OUT];
+      const c = along(pc, WALK, t - 0.3), m = along(pm, WALK, t - 0.0), dc = plen(pc) / WALK + 0.3, dm = plen(pm) / WALK;
+      if (t >= dc) show(Cp, null); else show(Cp, t < 0.3 ? { x: C_END[0], z: C_END[1], clip: 'idle', face: M_END } : { x: c.x, z: c.z, clip: 'walk', h: c.h });
+      if (t >= dm) show(Mp, null); else show(Mp, { x: m.x, z: m.z, clip: 'walk', h: m.h });
+      Mp.aimArm('R', null); show(I1, null); show(I2, null);
+    } else if (stage === 4) {
+      show(Cp, null); show(Mp, null); Mp.aimArm('R', null);
+      show(I1, workerState(0, t)); show(I2, workerState(1, t));
+    } else if (stage === 5) {
+      const c = along(C5, WALK, t - T5C), m = along(M5, WALK, t - T5M);
+      const ta = Math.max(TC5a, TM5a), u = t - ta, ph = u >= 0 ? u : -1, tl = ta + STAY5;
+      const cx = along(C5x, WALK, t - tl), mx = along(M5x, WALK, t - tl - 0.7), leaving = t >= tl;
+      if (t < T5C) show(Cp, null); else if (!c.done) show(Cp, { x: c.x, z: c.z, clip: 'walk', h: c.h });
+      else if (leaving) { if (cx.done) show(Cp, null); else show(Cp, { x: cx.x, z: cx.z, clip: 'walk', h: cx.h }); }
+      else show(Cp, { x: FIN_C[0], z: FIN_C[1], clip: ph < 0 ? 'idle' : ph < 7 ? 'wow' : 'talk', face: [KITCHEN_C.x, KITCHEN_C.z], look: ph < 0 ? null : KITCHEN_C });
+      if (t < T5M) show(Mp, null); else if (!m.done) show(Mp, { x: m.x, z: m.z, clip: 'walk', h: m.h });
+      else if (leaving) { if (t - tl - 0.7 < 0) show(Mp, { x: FIN_M[0], z: FIN_M[1], clip: 'idle', face: FIN_C }); else if (mx.done) show(Mp, null); else show(Mp, { x: mx.x, z: mx.z, clip: 'walk', h: mx.h }); }
+      else show(Mp, { x: FIN_M[0], z: FIN_M[1], clip: ph >= 0 && ph < 7 ? 'point' : 'idle', face: [KITCHEN_C.x + 0.3, KITCHEN_C.z], look: ph >= 0 && ph < 7 ? KITCHEN_C : _hc.set(FIN_C[0], 1.62, FIN_C[1]) });
+      Mp.aimArm('R', null);
+      if (ph >= 0 && !leaving) { out.sayC = ph < 3.6 ? SAY5[0] : ph < 7 ? SAY5[1] : ''; out.sayM = ph >= 7 && ph < 12 ? 'Хотите такую же? Закажите бесплатный замер' : ''; }
+      show(I1, null); show(I2, null);
+    } else { actors().forEach(a => show(a, null)); Mp && Mp.aimArm('R', null); }
+    return out;
+  }
+  function peopleFx(t) {
+    const Mp = PPL.measurer; laser.visible = dot.visible = meter.visible = tablet.visible = false;
+    if (Mp && Mp.g.visible) {
+      if (FX.tablet) {
+        Mp.handWorld('L', _hw); const y = Mp.g.rotation.y, f = R_(y, 0, 1);
+        tablet.position.set(_hw.x + f.x * 0.04, _hw.y + 0.045, _hw.z + f.z * 0.04); tablet.rotation.set(-0.5, y, 0, 'YXZ'); tablet.visible = true;
+      }
+      if (FX.laser) {
+        Mp.handWorld('R', _hw); _hd.copy(FX.laser).sub(_hw).normalize();
+        meter.position.copy(_hw).addScaledVector(_hd, 0.06); meter.lookAt(FX.laser); meter.visible = true;
+        if (FX.laserOn) { _hs.copy(_hw).addScaledVector(_hd, 0.13); laser.geometry.setFromPoints([_hs, FX.laser]); laser.visible = dot.visible = true; dot.position.copy(FX.laser); }
+      }
+    }
+    // коробки монтажников
+    cartons.forEach((cg, j) => {
+      const Pw = PPL[j ? 'inst2' : 'inst1']; cg.visible = false;
+      if (stage !== 4 || !Pw) return;
+      const t0 = IN_T0[j], ta = TARR[j];
+      if (t < t0 || t > T_END + 0.7) return;
+      const end = (j ? IN2 : IN1), hd = Math.atan2(end[end.length - 1][0] - end[end.length - 2][0], end[end.length - 1][1] - end[end.length - 2][1]);
+      if (t < ta) { const f = R_(Pw.g.rotation.y, 0, 0.52); cg.position.set(Pw.g.position.x + f.x, 0.78, Pw.g.position.z + f.z); cg.rotation.y = Pw.g.rotation.y; cg.scale.setScalar(1); }
+      else {
+        const k = easeOut((t - ta) / 0.9), f0 = R_(hd, 0, 0.52), f1 = R_(hd, 0, 0.62), ex = end[end.length - 1];
+        cg.position.set(lerp(ex[0] + f0.x, ex[0] + f1.x, k), lerp(0.78, 0, k), lerp(ex[1] + f0.z, ex[1] + f1.z, k)); cg.rotation.y = hd;
+        cg.scale.setScalar(t > T_END ? Math.max(0.001, 1 - (t - T_END) / 0.6) : 1);
+      }
+      cg.visible = true;
+    });
   }
 
   let stage = 0, tS = 0, finishK = -1;
@@ -565,39 +744,18 @@ export function createApartment(renderer, opts = {}) {
     // отделка
     setFinish(stage < 4 ? 0 : stage === 4 ? easeIO(t / 1.2) : 1);
     // люди
-    [client, measurer, inst1, inst2].forEach(P => { P.g.visible = false; });
-    laser.visible = dot.visible = false;
-    let sayC = false, sayM = false, nNotes = 0;
-    if (stage === 1) {
-      client.g.visible = measurer.g.visible = true;
-      const doneC = walkTo(client, [-2.2, 2.6], [0.0, -0.7], t / 2.4, t);
-      const doneM = walkTo(measurer, [-2.2, 2.6], [-1.35, -0.15], (t - 0.5) / 2.4, t);
-      if (doneC) { still(client); face(client, -1.2, -2); const g = t * 2.6; client.armR.rotation.set(-1.1 + Math.sin(g) * 0.35, 0, -0.25 + Math.sin(g * 0.7) * 0.15); client.armL.rotation.set(-0.3 + Math.sin(g + 1) * 0.15, 0, 0.1); client.head.rotation.y = Math.sin(t * 0.9) * 0.25; sayC = true; }
-      if (doneM) {
-        still(measurer);
-        const cyc = (t - 3) % 9, targets = [[-1.5, 0.05, -RZ], [-RX, 1.2, -1.2], [RX, 1.3, 0.4], [-RX, 2.2, -RZ]];
-        if (t > 3 && cyc < 4) { // замер дальномером
-          const tg = new V3(...targets[Math.floor((t - 3) / 9 * 4 + cyc) % 4]);
-          face(measurer, tg.x, tg.z); measurer.armR.rotation.set(-1.45, 0, 0); measurer.armL.rotation.set(-0.2, 0, 0); measurer.head.rotation.x = 0;
-          measurer.g.updateMatrixWorld(true); const hand = new V3(0, -0.66, 0.08); measurer.armR.localToWorld(hand);
-          laser.geometry.setFromPoints([hand, tg]); laser.visible = dot.visible = true; dot.position.copy(tg);
-        } else { // записывает пожелания
-          face(measurer, client.g.position.x, client.g.position.z);
-          measurer.armL.rotation.set(-1.05, 0, 0.15); measurer.armR.rotation.set(-1.2 + Math.sin(t * 14) * 0.05, 0, -0.35 + Math.sin(t * 9) * 0.05); measurer.head.rotation.x = 0.35;
-          sayM = cyc > 7.5;
-        }
-        nNotes = clamp(Math.floor((t - 3.5) / 1.8) + 1, 0, WISH.length);
-      }
-    }
-    bubble(bubbleC, client, SAY[Math.floor(t / 3.2) % SAY.length], sayC);
-    bubble(bubbleM, measurer, 'Записал. Всё учтём в проекте', sayM);
-    setNotes(stage === 2 ? WISH.length : nNotes, stage === 1 && nNotes > 0 || stage === 2);
+    const PS = peopleStates(t);
+    actors().forEach(a => { if (a.g.visible) a.update(dt); });
+    peopleFx(t);
+    bubble(bubbleC, PPL.client, PS.sayC, !!PS.sayC && !!PPL.client && PPL.client.g.visible);
+    bubble(bubbleM, PPL.measurer, PS.sayM, !!PS.sayM && !!PPL.measurer && PPL.measurer.g.visible);
+    setNotes(stage === 2 ? WISH.length : PS.nNotes, stage === 1 && PS.nNotes > 0 || stage === 2);
     // размеры помещения
     mDims.forEach((d, i) => showDim(d, stage === 1 ? easeOut((t - 4 - i * 2.2) / 0.6) : stage === 2 ? 0.35 * (1 - easeOut(t / 1.5)) : 0));
     kDims.forEach((d, i) => showDim(d, stage === 2 ? easeOut((t - 2.2 - i * 0.35) / 0.5) : stage === 3 ? 1 - easeOut(t / 1) : 0));
     // чертёж
     kParts.forEach((p, i) => { if (!p.bp) return;
-      const k = stage === 2 ? easeOut((t - i * 0.1) / 0.6) * 0.95 : stage === 3 ? 0.4 : stage === 4 ? 0.4 * (1 - easeOut((t - 1.4 - i * 0.16 - 0.6) / 0.5)) : 0;
+      const k = stage === 2 ? easeOut((t - i * 0.1) / 0.6) * 0.95 : stage === 3 ? 0.4 : stage === 4 ? 0.4 * (1 - easeOut((t - ASM0 - p.ts - 0.3) / 0.5)) : 0;
       p.bp.material.opacity = k; p.bp.visible = k > 0.01; });
     // модули кухни
     if (stage < 3) kParts.forEach(p => { p.obj.visible = false; });
@@ -607,30 +765,20 @@ export function createApartment(renderer, opts = {}) {
       o.visible = true; o.rotation.copy(p.rot); o.position.copy(p.home).add(p.off); o.scale.set(1, Math.max(0.001, easeOut(k)), 1); frontsAnim(o, 9);
     });
     else if (stage === 4) kParts.forEach((p, i) => {
-      const o = p.obj, k = (t - 1.4 - i * 0.16) / 0.9;
+      const o = p.obj, k = (t - ASM0 - p.ts) / P_DUR;
       o.visible = true; o.rotation.copy(p.rot); o.scale.setScalar(1);
       o.position.copy(p.home).addScaledVector(p.off, 1 - easeIO(k));
       if (o === ledStrip) o.scale.set(Math.max(0.001, easeOut(k)), 1, 1);
       frontsAnim(o, k < 0 ? 9 : k);
     });
     else kParts.forEach(placeHome);
-    // монтажники
-    const tEnd = 1.4 + kParts.length * 0.16 + 1.2;
-    if (stage === 4) {
-      inst1.g.visible = inst2.g.visible = true;
-      const inW = t / 1.6, outW = (t - tEnd) / 1.6;
-      [[inst1, [-0.9, -0.2]], [inst2, [-1.3, 0.4]]].forEach(([P, pos], j) => {
-        if (outW < 0) {
-          if (walkTo(P, [-2.2, 2.6], pos, inW - j * 0.15, t)) { still(P); face(P, j ? -RX : -1.2, j ? -0.6 : -RZ); const s = Math.sin(t * 3 + j); P.armL.rotation.set(-1.25 + s * 0.25, 0, 0.15); P.armR.rotation.set(-1.25 - s * 0.25, 0, -0.15); P.head.rotation.x = 0.15; }
-        } else if (walkTo(P, pos, [-2.2, 2.9], outW, t)) P.g.visible = false;
-      });
-    }
+    const tEnd = T_END;
     // декор и свет
     const kd = stage === 4 ? (t - tEnd + 0.6) : stage === 5 ? 99 : -1;
     dParts.forEach((p, i) => { const k = (kd - i * 0.2) / 0.8; if (k <= 0) { p.obj.visible = false; return; } placeHome(p); const b = easeBack(k); p.obj.scale.setScalar(Math.max(0.001, Math.min(b, 1.08))); });
     const kl = stage === 5 ? 1 : stage === 4 ? easeOut((t - tEnd) / 1.2) : 0;
     lampLights.forEach(l => { l.intensity = kl * 2.2; }); underLight.intensity = kl * 1.4; fill.intensity = kl * 1.2;
-    if (stage === 4 && t > tEnd + 2.4) { stage = 5; tS = 0; if (opts.onStage) opts.onStage(5); }
+    if (stage === 4 && t > STAGE4_END) { stage = 5; tS = 0; if (opts.onStage) opts.onStage(5); }
     if ((stage === 2 || stage === 3) && t > STAGE_LEN[stage] && !pose.notified) { pose.notified = true; if (opts.onStage) opts.onStage(stage, true); }
   }
   function resetParts() {
@@ -702,7 +850,11 @@ export function createApartment(renderer, opts = {}) {
     composer.addPass(new OutputPass());
   }
   function resize(w, h) {
-    W = w; H = h; cam.aspect = w / h; cam.updateProjectionMatrix();
+    W = w; H = h; cam.aspect = w / h;
+    const small = w < 700;                              // телефон: шире угол и кадр сдвинут вниз — под карточкой этапов
+    cam.fov = small ? 68 : 56;
+    if (small) cam.setViewOffset(w, h, 0, -Math.round(h * 0.13), w, h); else cam.clearViewOffset();
+    cam.updateProjectionMatrix();
     if (!composer && api.active) makeComposer();
     if (composer) { composer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.5)); composer.setSize(w, h); }
   }
@@ -743,6 +895,8 @@ export function createApartment(renderer, opts = {}) {
     build, showBuilt, reset: resetParts, setFacade, setTop, resize, frame, bind,
     home() { Object.assign(goal, homeView); },
     debugT(v) { fly = null; Object.assign(st, goal); tS = v; },
+    __peopleReady: () => !!PPL.client, stage4Len: STAGE4_END,
+    skipBuild() { if (stage === 4) { tS = STAGE4_END + 0.05; pose(0); } },
     skip() { fly = null; Object.assign(st, goal); tS += 30; pose(0); }
   };
   resetParts();

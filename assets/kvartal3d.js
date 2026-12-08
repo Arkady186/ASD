@@ -21,7 +21,7 @@ function mergeGeometries(list) {
   return out;
 }
 import { DATA } from './k3d-data.js';
-import { createApartment } from './apartment3d.js';
+import { createApartment } from './apartment3d.js?v=4';
 
 const section = document.getElementById('kvartal');
 const media = section && section.querySelector('.media');
@@ -37,6 +37,7 @@ const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
+const _dCream = new THREE.Color(0xF6EFE4), _dAim = new THREE.Vector3(), _dM = new THREE.Matrix4(), _dUp = new THREE.Vector3(0, 1, 0);
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /* ---------- Плоская геометрия: полигоны и расстояния (x, z) ---------- */
@@ -922,8 +923,16 @@ function start() {
     if (dive) {
       const k = clamp((now - dive.t0) / dive.dur, 0, 1), e = ease(k), u = 1 - e;
       const p = dive.p0.clone().multiplyScalar(u * u).addScaledVector(dive.p1, 2 * u * e).addScaledVector(dive.p2, e * e);
-      cam.position.copy(p); cam.quaternion.copy(dive.q0).slerp(dive.q2, ease(clamp(k * 1.25, 0, 1)));
-      cam.fov = lerp(dive.fov0, 40, e); cam.clearViewOffset(); cam.near = 0.5; cam.updateProjectionMatrix();
+      cam.position.copy(p);
+      // взгляд «ведётся» к окну: дом всё время в кадре, без раскачки горизонта
+      const ea = ease(clamp(k * 1.08, 0, 1)); _dAim.copy(dive.aim0).lerp(dive.aim1, ea);
+      _dM.lookAt(p, _dAim, _dUp); cam.quaternion.setFromRotationMatrix(_dM);
+      cam.fov = lerp(dive.fov0, 50, e) - Math.sin(Math.PI * clamp(k * 1.15, 0, 1)) * 5; cam.clearViewOffset(); cam.near = 0.5; cam.updateProjectionMatrix();
+      if (dive.glow) {
+        const g = clamp((k - 0.3) / 0.62, 0, 1), gs = g * g * (3 - 2 * g);
+        dive.glow.material.opacity = 0.98 * gs * (0.93 + 0.07 * Math.sin(now * 0.012)); dive.glow.scale.setScalar(1 + gs * 0.8);
+        dive.glow.material.color.setHex(0xffd69a).lerp(_dCream, clamp((k - 0.55) / 0.4, 0, 1));
+      }
       animate(dt, tAnim); renderer.render(scene, cam);
       if (k >= 1) { const r = dive.res; dive = null; r(); }
       if (vis && !frozen) loop(); return;
@@ -1161,7 +1170,7 @@ function start() {
       <p>Голые стены и бетонный пол — так квартиру получает новосёл. Посмотрите, как ASD проходит путь от замера до готовой кухни.</p>
       <button type="button" class="btn apt-build">Собрать кухню</button>`;
     else if (st <= 4) info = `${dots}<p class="k3d-kick">Этап ${st} из 4</p><h3>${STEPS[st - 1][0]}</h3><p>${STEPS[st - 1][1]}</p>
-      ${st < 4 ? `<button type="button" class="btn apt-next">${st === 3 ? 'Дальше: монтаж' : 'Дальше'} →</button>` : '<p class="apt-wait">Монтажники ASD устанавливают кухню…</p>'}`;
+      ${st < 4 ? `<button type="button" class="btn apt-next">${st === 3 ? 'Дальше: монтаж' : 'Дальше'} →</button>` : '<p class="apt-wait">Монтажники ASD устанавливают кухню…</p><button type="button" class="k3d-btn apt-skip">Пропустить монтаж →</button>'}`;
     else info = `${dots}<p class="k3d-kick">Готово</p><h3>Кухня ASD в этой квартире</h3>
       <p>Покрутите комнату и примерьте материалы — как в «Гиде по материалам» ASD.</p>
       <button type="button" class="k3d-btn apt-reset">Посмотреть все этапы ещё раз</button>`;
@@ -1186,6 +1195,7 @@ function start() {
     if (b.classList.contains('apt-back')) leaveApartment(false);
     else if (b.classList.contains('apt-build')) apt.build();
     else if (b.classList.contains('apt-next')) apt.next();
+    else if (b.classList.contains('apt-skip')) apt.skipBuild();
     else if (b.classList.contains('apt-reset')) { apt.reset(); apt.build(); }
     else if (b.dataset.f) { apt.setFacade(b.dataset.f, 0); aptUI(); }
     else if (b.dataset.c) { apt.setFacade(apt.state.facade, +b.dataset.c); aptUI(); }
@@ -1208,9 +1218,19 @@ function start() {
     const p0 = cam.position.clone();
     const p1 = W0.clone().addScaledVector(n, 70).add(new V3(0, 25, 0)).lerp(p0, 0.35);
     const look = new THREE.Object3D(); look.position.copy(p2); look.lookAt(W0.clone().addScaledVector(n, -5)); 
-    dive = { p0, p1, p2, q0: cam.quaternion.clone(), q2: look.quaternion.clone(), fov0: cam.fov, t0: performance.now(), dur: reduced.matches ? 1 : 2600, res: null };
+    // тёплый свет в окне: по мере приближения «зажигается» и растёт, переходя в тёплую вспышку входа
+    const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gx = gc.getContext('2d');
+    const gg = gx.createRadialGradient(64, 64, 6, 64, 64, 64); gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(0.55, 'rgba(255,255,255,0.92)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
+    gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128);
+    const gTex = new THREE.CanvasTexture(gc); gTex.colorSpace = THREE.SRGBColorSpace;
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.3), new THREE.MeshBasicMaterial({ map: gTex, color: 0xffd69a, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, fog: false }));
+    glow.position.copy(W0).addScaledVector(n, 0.14); glow.lookAt(W0.clone().add(n)); glow.renderOrder = 20; scene.add(glow);
+    const fwd = new V3(0, 0, -1).applyQuaternion(cam.quaternion), aim0 = fwd.y < -0.05 ? p0.clone().addScaledVector(fwd, -p0.y / fwd.y) : p0.clone().addScaledVector(fwd, 120);
+    const aim1 = W0.clone().addScaledVector(n, -6).add(new V3(0, -0.1, 0));
+    dive = { p0, p1, p2, q0: cam.quaternion.clone(), q2: look.quaternion.clone(), aim0, aim1, fov0: cam.fov, t0: performance.now(), dur: reduced.matches ? 1 : 2900, res: null, glow };
     loop();
-    await new Promise(r => { dive.res = r; setTimeout(() => fade(true, 420), reduced.matches ? 0 : 2200); });
+    await new Promise(r => { dive.res = r; setTimeout(() => fade(true, 420), reduced.matches ? 0 : 2480); });
+    scene.remove(glow); glow.geometry.dispose(); glow.material.map.dispose(); glow.material.dispose();
     await fade(true, 60);
     apt.resize(W, H); apt.enter(); aptUI();
     mode = 'int'; section.classList.remove('is-diving'); section.classList.add('is-int');
