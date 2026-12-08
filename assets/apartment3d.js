@@ -9,7 +9,7 @@ import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from './vendor/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
-import { loadPeople, WALK_SPEED } from './people3d.js?v=4';
+import { loadPeople, WALK_SPEED } from './people3d.js?v=5';
 
 const V3 = THREE.Vector3;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -568,13 +568,17 @@ export function createApartment(renderer, opts = {}) {
       if (s.key === 'led') { const pv = STN[k - 1]; Object.assign(s, { x: pv.x, z: pv.z, fx: pv.fx, fz: pv.fz, axis: pv.axis, clip: 'install_up' }); return; }
       const cy = s.parts.reduce((a, p) => a + p.c.y, 0) / s.parts.length, cz = s.parts.reduce((a, p) => a + p.c.z, 0) / s.parts.length;
       s.clip = s.up ? 'install_up' : cy < 0.6 ? 'install_low' : 'install_mid';
-      if (s.side) Object.assign(s, { x: -1.8, z: clamp(cz, -1.3, -0.5), fx: -RX, fz: clamp(cz, -1.3, -0.5), axis: 'z' });
-      else Object.assign(s, { x: -1.975 + 1.25 * s.sx, z: s.up ? -1.28 : -1.02, fx: -1.975 + 1.25 * s.sx, fz: -RZ, axis: 'x' });
+      if (s.side) Object.assign(s, { x: -1.2, z: clamp(cz, -0.4, 0.2), fx: -RX, fz: clamp(cz, -0.4, 0.2), axis: "z" });
+      else Object.assign(s, { x: -1.975 + 1.25 * s.sx, z: s.up ? -1.0 : -0.8, fx: -1.975 + 1.25 * s.sx, fz: -RZ, axis: 'x' });
     });
     ASM_LEN = tc + P_DUR;
   }
   const T_END = ASM0 + ASM_LEN;                       // кухня собрана
-  const stand = (s, j) => s.axis === 'x' ? [s.x + (j ? 0.42 : -0.42), s.z] : [s.x, s.z + (j ? 0.42 : -0.42)];
+  const stand = (s, j) => {
+    if (s.axis !== 'x') return [s.x, s.z + (j ? 0.74 : -0.74)];
+    if (s.x - 0.74 < -2.15) return j ? [s.x + 0.55, s.z + 0.62] : [s.x + 0.74, s.z];     // у левого края — оба справа, не заходя в боковую секцию
+    return [s.x + (j ? 0.74 : -0.74), s.z];
+  };   // по бокам модуля, чтобы не стоять в нём
   const stayClip = (s, j) => (j && s.clip === 'install_low') ? 'install_mid' : s.clip;
   function workerPlan(j) {
     const path = j ? IN2 : IN1, end = path[path.length - 1], h0 = Math.atan2(end[0] - path[path.length - 2][0], end[1] - path[path.length - 2][1]);
@@ -626,7 +630,7 @@ export function createApartment(renderer, opts = {}) {
   const SAY2 = ['Отличный проект! Именно такую я хотела', 'Цвет и столешница — просто мечта'];
   const SAY5 = ['Ого! Это же моя кухня! Просто невероятно!', 'Всё точно по проекту. Спасибо, ASD!'];
   const FX = { laser: null, laserOn: false, tablet: false };
-  const _hm = new V3(), _hc = new V3();
+  const _hm = new V3(), _hc = new V3(), _he = new V3(), _hd2 = new V3(), _hdL = new V3(), _hz = new V3(), _hn = new V3(), _hf = new V3(), _hx = new V3(), _hmat = new THREE.Matrix4();
   function peopleStates(t) {
     const out = { sayC: '', sayM: '', nNotes: 0 };
     FX.laser = null; FX.laserOn = false; FX.tablet = false;
@@ -692,8 +696,17 @@ export function createApartment(renderer, opts = {}) {
     const Mp = PPL.measurer; laser.visible = dot.visible = meter.visible = tablet.visible = false;
     if (Mp && Mp.g.visible) {
       if (FX.tablet) {
-        Mp.handWorld('L', _hw); const y = Mp.g.rotation.y, f = R_(y, 0, 1);
-        tablet.position.set(_hw.x + f.x * 0.04, _hw.y + 0.045, _hw.z + f.z * 0.04); tablet.rotation.set(-0.5, y, 0, 'YXZ'); tablet.visible = true;
+        const y = Mp.g.rotation.y, f = R_(y, 0, 1);
+        const palm = (side, out) => { Mp.handWorld(side, out); Mp.boneWorld('lowerarm01_' + side, _he); _hd2.copy(out).sub(_he).normalize(); return out.addScaledVector(_hd2, 0.075); };
+        palm('L', _hw); _hdL.copy(_hd2);
+        let zl;
+        if (FX.laser) { zl = _hz.copy(_hdL); _hm.copy(_hw); }                              // одна рука: планшет лежит на левой ладони
+        else { palm('R', _hs); _hm.copy(_hw).add(_hs).multiplyScalar(0.5); zl = _hz.copy(_hs).sub(_hw); if (zl.length() < 0.04) zl.set(f.z, 0, -f.x); }  // две руки: держит с краёв
+        _hn.set(0, Math.cos(0.75), 0).addScaledVector(_hf.set(f.x, 0, f.z), -Math.sin(0.75)).normalize();   // экраном вверх и к лицу
+        zl.addScaledVector(_hn, -zl.dot(_hn)).normalize();
+        _hx.crossVectors(_hn, zl);
+        _hmat.makeBasis(_hx, _hn, zl); tablet.quaternion.setFromRotationMatrix(_hmat);
+        tablet.position.copy(_hm).addScaledVector(_hn, 0.03).addScaledVector(_hf, 0.015); tablet.visible = true;
       }
       if (FX.laser) {
         Mp.handWorld('R', _hw); _hd.copy(FX.laser).sub(_hw).normalize();
@@ -836,7 +849,7 @@ export function createApartment(renderer, opts = {}) {
   let composer = null, gtao = null, bloom = null, W = 1, H = 1;
   const perf = { ema: 0.016, n: 0 };
   function makeComposer() {
-    if (lite) return;
+    if (lite || noComposer) return;
     const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, rt); composer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.5));
     composer.addPass(new RenderPass(scene, cam));
@@ -884,8 +897,31 @@ export function createApartment(renderer, opts = {}) {
       else if (renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); composer.setPixelRatio(1); composer.setSize(W, H); }
     }
     if (composer) composer.render(dt); else renderer.render(scene, cam);
+    darkGuard();
     renderer.toneMappingExposure = exp;
   }
+  /* Страховка для видеокарт/драйверов, на которых постобработка даёт чёрную картинку:
+     проверяем яркость кадра и по шагам упрощаем рендер (без постобработки → усиленный ambient). */
+  const dg = { n: 0, level: 0, next: 14, tries: 0 };
+  function lumaProbe() {
+    const gl = renderer.getContext(), cv = renderer.domElement, w = cv.width, h = cv.height, px = new Uint8Array(4);
+    let sum = 0, n = 0;
+    renderer.setRenderTarget(null);
+    for (let i = 1; i < 8; i++) for (let j = 1; j < 6; j++) { gl.readPixels(Math.floor(w * i / 8), Math.floor(h * j / 6), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); sum += (px[0] * 0.3 + px[1] * 0.59 + px[2] * 0.11) / 255; n++; }
+    return sum / n;
+  }
+  function darkGuard() {
+    if (dg.level >= 2 || ++dg.n < dg.next || fly) return;
+    dg.n = 0; dg.tries++;
+    let l = 1; try { l = lumaProbe(); } catch (e) { dg.level = 2; return; }
+    api.luma = l;
+    if (l > 0.28) { dg.next = dg.tries > 3 ? 1e9 : 45; return; }
+    dg.level++; dg.next = 18;
+    if (dg.level === 1) { noComposer = true; if (composer) { composer = null; } console.warn('[apt] тёмный кадр → без постобработки'); }
+    else { hemi.intensity = 2.4; ambFix.intensity = 1.1; scene.environment = null; console.warn('[apt] тёмный кадр → усиленный ambient'); }
+  }
+  let noComposer = false;
+  const ambFix = new THREE.AmbientLight('#FFF6EA', 0); scene.add(ambFix);
 
   const api = {
     active: false, scene, cam, state, FACADES, TOPS,
@@ -895,7 +931,7 @@ export function createApartment(renderer, opts = {}) {
     build, showBuilt, reset: resetParts, setFacade, setTop, resize, frame, bind,
     home() { Object.assign(goal, homeView); },
     debugT(v) { fly = null; Object.assign(st, goal); tS = v; },
-    __peopleReady: () => !!PPL.client, stage4Len: STAGE4_END,
+    __peopleReady: () => !!PPL.client, __ppl: PPL, stage4Len: STAGE4_END,
     skipBuild() { if (stage === 4) { tS = STAGE4_END + 0.05; pose(0); } },
     skip() { fly = null; Object.assign(st, goal); tS += 30; pose(0); }
   };
