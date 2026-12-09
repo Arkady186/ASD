@@ -9,7 +9,7 @@ import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from './vendor/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
-import { loadPeople, WALK_SPEED } from './people3d.js?v=6';
+import { loadPeople, WALK_SPEED } from './people3d.js?v=7';
 
 const V3 = THREE.Vector3;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -695,19 +695,7 @@ export function createApartment(renderer, opts = {}) {
   function peopleFx(t) {
     const Mp = PPL.measurer; laser.visible = dot.visible = meter.visible = tablet.visible = false;
     if (Mp && Mp.g.visible) {
-      if (FX.tablet) {
-        const y = Mp.g.rotation.y, f = R_(y, 0, 1);
-        const palm = (side, out) => { Mp.handWorld(side, out); Mp.boneWorld('lowerarm01_' + side, _he); _hd2.copy(out).sub(_he).normalize(); return out.addScaledVector(_hd2, 0.075); };
-        palm('L', _hw); _hdL.copy(_hd2);
-        let zl;
-        if (FX.laser) { zl = _hz.copy(_hdL); _hm.copy(_hw); }                              // одна рука: планшет лежит на левой ладони
-        else { palm('R', _hs); _hm.copy(_hw).add(_hs).multiplyScalar(0.5); zl = _hz.copy(_hs).sub(_hw); if (zl.length() < 0.04) zl.set(f.z, 0, -f.x); }  // две руки: держит с краёв
-        _hn.set(0, Math.cos(0.75), 0).addScaledVector(_hf.set(f.x, 0, f.z), -Math.sin(0.75)).normalize();   // экраном вверх и к лицу
-        zl.addScaledVector(_hn, -zl.dot(_hn)).normalize();
-        _hx.crossVectors(_hn, zl);
-        _hmat.makeBasis(_hx, _hn, zl); tablet.quaternion.setFromRotationMatrix(_hmat);
-        tablet.position.copy(_hm).addScaledVector(_hn, 0.03).addScaledVector(_hf, 0.015); tablet.visible = true;
-      }
+      if (FX.tablet) { Mp.tabletPose(tablet.position, tablet.quaternion); tablet.visible = Mp.hold.w > 0.6; }
       if (FX.laser) {
         Mp.handWorld('R', _hw); _hd.copy(FX.laser).sub(_hw).normalize();
         meter.position.copy(_hw).addScaledVector(_hd, 0.06); meter.lookAt(FX.laser); meter.visible = true;
@@ -758,6 +746,7 @@ export function createApartment(renderer, opts = {}) {
     setFinish(stage < 4 ? 0 : stage === 4 ? easeIO(t / 1.2) : 1);
     // люди
     const PS = peopleStates(t);
+    if (PPL.measurer) PPL.measurer.holdTablet(FX.tablet ? (FX.laser ? 'L' : 'both') : null);
     actors().forEach(a => { if (a.g.visible) a.update(dt); });
     peopleFx(t);
     bubble(bubbleC, PPL.client, PS.sayC, !!PS.sayC && !!PPL.client && PPL.client.g.visible);

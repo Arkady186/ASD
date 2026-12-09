@@ -106,7 +106,8 @@ export class Person {
     this.yaw = 0; this.yawTarget = 0;
     this.speed = 1;
     this.g.visible = false;
-    this._ov = ['neck02', 'head', 'upperarm01_L', 'upperarm01_R', 'oculi01_L', 'oculi01_R', 'oculi02_L', 'oculi02_R'].filter(n => this.bones.has(n));
+    this._ov = ['neck02', 'head', 'upperarm01_L', 'upperarm01_R', 'lowerarm01_L', 'lowerarm01_R', 'wrist_L', 'wrist_R', 'oculi01_L', 'oculi01_R', 'oculi02_L', 'oculi02_R'].filter(n => this.bones.has(n));
+    this.hold = { mode: null, w: 0, wt: 0, C: new V3(), N: new V3(), D: new V3(), X: new V3() };
     this._initHands();
     this.play('idle', 0);
   }
@@ -136,13 +137,13 @@ export class Person {
     this.busy += (Math.max(act, talky) - this.busy) * Math.min(1, dt * 3);
     const amp = FING.amp * (0.075 + 0.11 * this.busy);
     for (const f of this.fing) {
-      const thumb = f.fi === 5, cas = thumb ? 0 : (f.fi - 1) * 0.045;                    // расслабленная «лесенка» изгиба: указательный → мизинец
+      const thumb = f.fi === 1, cas = thumb ? 0 : (f.fi - 2) * 0.045;                    // расслабленная «лесенка» изгиба: указательный → мизинец
       const slow = Math.sin(t * (0.45 + 0.1 * f.fi) + f.ph) * 0.6 + Math.sin(t * (1.15 + 0.17 * f.fi) + f.ph * 1.7) * 0.4;
       const wave = Math.sin(t * 2.3 - f.fi * 0.7 + (f.s === 'L' ? 0 : 1.3)) * this.busy;   // «перебор» пальцами при жестах
       const jw = f.j === 1 ? 0.8 : f.j === 2 ? 1 : 0.75;
-      let d = cas * jw + amp * (thumb ? 0.6 : 1) * jw * (slow + 0.6 * wave) - 0.12 * this.busy * (f.j === 1 ? 1 : 0.6);
+      let d = cas * jw + (thumb ? 0.25 : 0.42) * this.hold.w * (f.s === 'R' && this.hold.mode === 'L' ? 0 : 1) * jw + amp * (thumb ? 0.6 : 1) * jw * (slow + 0.6 * wave) - 0.12 * this.busy * (f.j === 1 ? 1 : 0.6);
       f.b.quaternion.multiply(tmp.setFromAxisAngle(FING.axis, FING.sign * d));
-      if (FING.spread && !thumb && f.j === 1) f.b.quaternion.multiply(tmp.setFromAxisAngle(FING.spreadAxis, FING.spread * (f.fi - 2.5) * (0.4 + this.busy)));
+      if (FING.spread && !thumb && f.j === 1) f.b.quaternion.multiply(tmp.setFromAxisAngle(FING.spreadAxis, FING.spread * (f.fi - 3.5) * (0.4 + this.busy)));
     }
     for (const w of this.wr) {
       const a = (0.35 + 0.65 * this.busy) * w.f;
@@ -181,7 +182,68 @@ export class Person {
     if (A.w > 0.01 && A.bone) this._aimArm(A);
     if (L.w > 0.01) this._look(L);
     this._blink(dt);
+    this._hold(dt);
     this._hands(dt);
+  }
+  // планшет в руках: 'both' — двумя руками, 'L' — на левой ладони (правая занята рулеткой), null — отпустить
+  holdTablet(mode) { if (mode) this.hold.mode = mode; this.hold.wt = mode ? 1 : 0; }
+  tabletPose(pos, quat) {
+    const H = this.hold; pos.copy(H.C).addScaledVector(H.N, 0.026);
+    quat.setFromRotationMatrix(new THREE.Matrix4().makeBasis(H.X, H.N, H.D));   // планшет: x — ширина, y — толщина, z — высота
+  }
+  _hold(dt) {
+    const H = this.hold; H.w += (H.wt - H.w) * Math.min(1, dt * 5);
+    if (H.w < 0.01 || !H.mode) return;
+    const B = n => this.bones.get(n), wp = (n, o = new V3()) => B(n).getWorldPosition(o);
+    const sL = wp('upperarm01_L'), sR = wp('upperarm01_R'), up = new V3(0, 1, 0);
+    const out = sL.clone().sub(sR); out.y = 0; out.normalize();                  // от правого плеча к левому
+    const fwd = new V3().crossVectors(out, up).normalize();                       // вперёд от груди
+    if (fwd.dot(new V3(0, 0, 1).applyQuaternion(this.g.quaternion)) < 0) fwd.negate();
+    const mid = sL.clone().add(sR).multiplyScalar(0.5);
+    const tilt = 0.62;                                                            // наклон экрана к лицу
+    H.D.copy(fwd).multiplyScalar(Math.cos(tilt)).addScaledVector(up, Math.sin(tilt)).normalize();  // «дальний» край приподнят
+    H.N.copy(up).multiplyScalar(Math.cos(tilt)).addScaledVector(fwd, -Math.sin(tilt)).normalize(); // нормаль экрана — к лицу
+    H.X.crossVectors(H.N, H.D).normalize();
+    const one = H.mode === 'L';
+    H.C.copy(mid).addScaledVector(up, -0.34).addScaledVector(fwd, 0.3);
+    if (one) H.C.addScaledVector(out, 0.1);
+    const sides = one ? ['L'] : ['L', 'R'];
+    for (const s of sides) {
+      const o = s === 'L' ? out : out.clone().negate();
+      const contact = one ? H.C.clone().addScaledVector(H.D, -0.02) : H.C.clone().addScaledVector(o, 0.085).addScaledVector(H.D, -0.03);
+      const palmDir = H.D.clone().addScaledVector(o, one ? 0 : -0.35).normalize();   // пальцы вперёд-вверх, чуть внутрь
+      const T = contact.addScaledVector(H.N, -0.02).addScaledVector(palmDir, -0.075);  // запястье чуть позади центра ладони
+      const S = s === 'L' ? sL : sR;
+      const pole = S.clone().addScaledVector(up, -1).addScaledVector(o, 0.45).addScaledVector(fwd, -0.25);
+      this._ik2(s, T, pole, H.w);
+      this._orientPalm(s, palmDir, o, H.w);
+    }
+  }
+  _ik2(s, T, pole, w) {
+    const u = this.bones.get('upperarm01_' + s), l = this.bones.get('lowerarm01_' + s), wr = this.bones.get('wrist_' + s);
+    const S = u.getWorldPosition(new V3()), E = l.getWorldPosition(new V3()), W = wr.getWorldPosition(new V3());
+    const a = E.distanceTo(S), b = W.distanceTo(E);
+    const toT = T.clone().sub(S), d = Math.min(Math.max(toT.length(), 0.05), a + b - 1e-3), dir = toT.normalize();
+    const ca = Math.min(1, Math.max(-1, (a * a + d * d - b * b) / (2 * a * d))), sa = Math.sqrt(1 - ca * ca);
+    const pv = pole.clone().sub(S); pv.addScaledVector(dir, -pv.dot(dir)).normalize();
+    const Ed = S.clone().addScaledVector(dir, a * ca).addScaledVector(pv, a * sa);
+    const q1 = new Q().slerp(new Q().setFromUnitVectors(E.clone().sub(S).normalize(), Ed.sub(S).normalize()), w);
+    this._setWorld(u, q1.multiply(u.getWorldQuaternion(new Q())));
+    l.getWorldPosition(E); wr.getWorldPosition(W);
+    const Td = S.clone().addScaledVector(dir, d);
+    const q2 = new Q().slerp(new Q().setFromUnitVectors(W.clone().sub(E).normalize(), Td.sub(E).normalize()), w);
+    this._setWorld(l, q2.multiply(l.getWorldQuaternion(new Q())));
+  }
+  _orientPalm(s, dWant, outW, w) {
+    const wr = this.bones.get('wrist_' + s), P = n => this.bones.get(n + '_' + s).getWorldPosition(new V3());
+    const W = wr.getWorldPosition(new V3());
+    const d = P('finger3-1').sub(W).normalize(), a = P('finger2-1').sub(P('finger5-1'));
+    a.addScaledVector(d, -a.dot(d)).normalize();
+    const aW = outW.clone().addScaledVector(dWant, -outW.dot(dWant)).normalize();   // ладонь вверх: указательный — к наружному краю
+    const m0 = new THREE.Matrix4().makeBasis(d, a, new V3().crossVectors(d, a));
+    const m1 = new THREE.Matrix4().makeBasis(dWant, aW, new V3().crossVectors(dWant, aW));
+    const r = new Q().setFromRotationMatrix(m1.multiply(m0.transpose()));
+    this._setWorld(wr, new Q().slerp(r, w).multiply(wr.getWorldQuaternion(new Q())));
   }
   _setWorld(bone, qw) {
     const pq = bone.parent.getWorldQuaternion(new Q()).invert();
