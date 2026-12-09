@@ -21,7 +21,7 @@ function mergeGeometries(list) {
   return out;
 }
 import { DATA } from './k3d-data.js';
-import { createApartment } from './apartment3d.js?v=5';
+import { createApartment } from './apartment3d.js?v=6';
 
 const section = document.getElementById('kvartal');
 const media = section && section.querySelector('.media');

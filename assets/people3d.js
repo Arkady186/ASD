@@ -107,7 +107,48 @@ export class Person {
     this.speed = 1;
     this.g.visible = false;
     this._ov = ['neck02', 'head', 'upperarm01_L', 'upperarm01_R', 'oculi01_L', 'oculi01_R', 'oculi02_L', 'oculi02_R'].filter(n => this.bones.has(n));
+    this._initHands();
     this.play('idle', 0);
+  }
+  _initHands() {
+    this.fing = []; this.wr = []; this.hT = Math.random() * 50; this.busy = 0; this.sp = { L: { p: new V3(), v: 0, init: false }, R: { p: new V3(), v: 0, init: false } };
+    for (const s of ['L', 'R']) {
+      const ph0 = Math.random() * 6.28;
+      for (let fi = 1; fi <= 5; fi++) for (let j = 1; j <= 3; j++) {
+        const b = this.bones.get(`finger${fi}-${j}_${s}`); if (!b) continue;
+        this.fing.push({ b, fi, j, s, ph: ph0 + fi * 0.9 + j * 0.35 });
+        this._ov.push(b.name);
+      }
+      for (const n of ['wrist_' + s, 'lowerarm01_' + s]) { const b = this.bones.get(n); if (b) { this.wr.push({ b, s, ph: Math.random() * 6.28, f: n[0] === 'w' ? 1 : 0.5 }); this._ov.push(n); } }
+    }
+  }
+  _hands(dt) {
+    this.hT += dt;
+    const t = this.hT, tmp = this._tq || (this._tq = new Q()), eu = this._te || (this._te = new THREE.Euler()), wp = this._tp || (this._tp = new V3());
+    // насколько «активны» кисти: скорость запястий + режим клипа
+    let act = 0;
+    for (const s of ['L', 'R']) {
+      const S = this.sp[s]; this.handWorld(s, wp);
+      if (S.init && dt > 1e-4) S.v += (Math.min(2.5, wp.distanceTo(S.p) / dt) - S.v) * Math.min(1, dt * 6);
+      S.p.copy(wp); S.init = true; act = Math.max(act, Math.min(1, S.v / 1.2));
+    }
+    const talky = /talk|wow|point|measure|tablet|install/.test(this.curName) ? 0.55 : 0;
+    this.busy += (Math.max(act, talky) - this.busy) * Math.min(1, dt * 3);
+    const amp = FING.amp * (0.075 + 0.11 * this.busy);
+    for (const f of this.fing) {
+      const thumb = f.fi === 5, cas = thumb ? 0 : (f.fi - 1) * 0.045;                    // расслабленная «лесенка» изгиба: указательный → мизинец
+      const slow = Math.sin(t * (0.45 + 0.1 * f.fi) + f.ph) * 0.6 + Math.sin(t * (1.15 + 0.17 * f.fi) + f.ph * 1.7) * 0.4;
+      const wave = Math.sin(t * 2.3 - f.fi * 0.7 + (f.s === 'L' ? 0 : 1.3)) * this.busy;   // «перебор» пальцами при жестах
+      const jw = f.j === 1 ? 0.8 : f.j === 2 ? 1 : 0.75;
+      let d = cas * jw + amp * (thumb ? 0.6 : 1) * jw * (slow + 0.6 * wave) - 0.12 * this.busy * (f.j === 1 ? 1 : 0.6);
+      f.b.quaternion.multiply(tmp.setFromAxisAngle(FING.axis, FING.sign * d));
+      if (FING.spread && !thumb && f.j === 1) f.b.quaternion.multiply(tmp.setFromAxisAngle(FING.spreadAxis, FING.spread * (f.fi - 2.5) * (0.4 + this.busy)));
+    }
+    for (const w of this.wr) {
+      const a = (0.35 + 0.65 * this.busy) * w.f;
+      eu.set(Math.sin(t * 0.71 + w.ph) * 0.07 * a, Math.sin(t * 0.53 + w.ph * 1.3) * 0.05 * a, Math.sin(t * 0.93 + w.ph * 0.7) * 0.08 * a);
+      w.b.quaternion.multiply(tmp.setFromEuler(eu));
+    }
   }
   play(name, fade = 0.35, ts = 1) {
     if (this.curName === name) { this.cur.timeScale = ts; return; }
@@ -140,6 +181,7 @@ export class Person {
     if (A.w > 0.01 && A.bone) this._aimArm(A);
     if (L.w > 0.01) this._look(L);
     this._blink(dt);
+    this._hands(dt);
   }
   _setWorld(bone, qw) {
     const pq = bone.parent.getWorldQuaternion(new Q()).invert();
@@ -181,6 +223,8 @@ export class Person {
   }
   dispose() { this.mixer.stopAllAction(); }
 }
+export const FING = { axis: new V3(1, 0, 0), sign: 1, amp: 1, spread: 0.07, spreadAxis: new V3(0, 0, 1) };
+export function setFingers(o) { if (o.axis) FING.axis.copy(o.axis); if (o.sign != null) FING.sign = o.sign; if (o.amp != null) FING.amp = o.amp; if (o.spread != null) FING.spread = o.spread; if (o.spreadAxis) FING.spreadAxis.copy(o.spreadAxis); }
 export const EYE_AXIS = new V3(1, 0, 0); export let EYE_UP = 0.5, EYE_LO = 0.15;
 export function setBlink(axis, up, lo) { EYE_AXIS.copy(axis); EYE_UP = up; EYE_LO = lo; }
 
