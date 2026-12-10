@@ -167,10 +167,12 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .no-js .loader { display: none; }
 .ld-box { text-align: center; padding: 0 24px; transition: transform .9s var(--ease-io), opacity .55s linear; }
 .loader.done .ld-box { transform: translateY(-28px); opacity: 0; }
-.ld-sub { font-size: var(--step-small); letter-spacing: .2em; text-transform: uppercase; color: rgba(28, 28, 28, .62); }
-.ld-mark { margin-top: 10px; font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.ld-logo { display: block; width: clamp(170px, 22vw, 260px); height: auto; margin: 0 auto; filter: drop-shadow(0 6px 24px rgba(255, 255, 255, .45)); }
+.ld-sub { margin-top: 18px; font-size: var(--step-small); letter-spacing: .2em; text-transform: uppercase; color: rgba(28, 28, 28, .68); }
 .ld-bar { width: min(260px, 62vw); height: 2px; margin: 28px auto 12px; background: rgba(28, 28, 28, .14); overflow: hidden; }
 .ld-bar span { display: block; height: 100%; background: var(--paper-ink); transform: scaleX(0); transform-origin: 0 50%; }
+.ld-sub, .ld-num { text-shadow: 0 0 14px rgba(255, 255, 255, .7); }
+@media (max-width: 599px) { .ld-sub { font-size: 11.5px; letter-spacing: .12em; } }
 .ld-num { font-size: 14px; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: rgba(28, 28, 28, .7); }
 
 /* ---------- Первый экран: облака → «Октябрь Парк» → «Гринсайд» ---------- */
