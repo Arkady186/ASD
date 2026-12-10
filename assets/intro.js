@@ -17,10 +17,14 @@
   // На телефоне и при экономии трафика — 720p, на больших экранах — 1080p
   const lite = innerWidth < 900 || !!(navigator.connection && navigator.connection.saveData);
   const VID = name => `assets/video/${name}${lite ? '-720' : ''}.mp4?v=1`;
-  const IMG = { first: 'assets/img/intro-first.jpg', last: 'assets/img/intro-last.jpg', green: 'assets/img/greenside.webp' };
+  const IMG = { first: 'assets/img/intro-first.jpg', last: 'assets/img/intro-last.webp', green: 'assets/img/greenside.webp' };
+  // Медленная сеть (открытие ЖК, все гости с телефонов): интро-видео ждём не дольше ~5 с (вместе с кадром — до ~8 с), иначе сразу кадр и текст
+  const VIDEO_WAIT = 5000, STILL_WAIT = 2000;
 
   // Открыли сразу раздел (#kvartal, #kvartira, #primerka…) — без интро-видео
   const deep = ['kvartal', 'dom', 'holl', 'kitchen'].includes(location.hash.slice(1)) || window.__tryon;
+  // Прямая ссылка: под загрузкой не небо, а другая сцена — загрузка тёмная (класс is-deep ставит ещё <head>)
+  if (deep && loader) loader.classList.add('ld-dark');
 
   const still = $('.im-still'), vIntro = $('.iv-intro'), vFly = $('.iv-fly'), vBack = $('.iv-back'), green = $('.im-green');
   const layers = [vIntro, vFly, vBack, green];
@@ -66,6 +70,17 @@
     if (!v.getAttribute('src')) { v.src = VID(name); v.preload = 'auto'; v.load(); }
   }
 
+  // Видео закончилось на кадре «Октябрь Парка»: под ним резкий кадр intro-last.jpg,
+  // поэтому слой видео (на телефоне 720p, мягкий) плавно убираем
+  function revealStill(v) {
+    decoded(still).then(() => {
+      if (!still.naturalWidth || !v.classList.contains('on') || sec.dataset.st !== 'ok') return;   // кадр не загрузился или уже улетели к «Гринсайду»
+      v.style.setProperty('--fade', '400ms');
+      v.classList.remove('on');
+      setTimeout(() => { if (!v.classList.contains('on')) v.pause(); }, 450);
+    });
+  }
+
   /* ---------- Загрузка с настоящим процентом ---------- */
 
   const pct = document.getElementById('ld-pct');
@@ -80,8 +95,8 @@
   }
   const filled = () => new Promise(r => { const c = () => (shown >= 0.999 ? r() : setTimeout(c, 40)); c(); setTimeout(r, 900); });
 
-  async function fetchVideo(url) {
-    const res = await fetch(url);
+  async function fetchVideo(url, signal) {
+    const res = await fetch(url, signal ? { signal } : undefined);
     if (!res.ok || !res.body) throw new Error('fetch');
     const total = +res.headers.get('content-length') || 0;
     const reader = res.body.getReader(), parts = [];
@@ -110,31 +125,40 @@
     const t0 = performance.now();
     const fonts = within(document.fonts ? document.fonts.ready : Promise.resolve(), 3000);
 
-    if (deep || reduced) {
+    // Без интро-видео: сразу резкий кадр «Октябрь Парка» и текст
+    async function stillOnly(cap) {
       const img = new Image(); img.src = IMG.last;
-      target = 0.6;
-      await within(Promise.all([decoded(img), fonts]), 5000);
+      target = Math.max(target, 0.6);
+      await within(Promise.all([decoded(img), fonts]), cap);
       onlyStill(IMG.last);
       target = 1; await filled();
       hideLoader();
       setSt('ok');
       afterIntro();
+    }
+    if (deep || reduced) { await stillOnly(5000); return; }
+
+    const ac = 'AbortController' in window ? new AbortController() : null;
+    const fv = fetchVideo(VID('intro-oktyabr'), ac && ac.signal);
+    fv.catch(() => {});
+    let url = '';
+    try { url = await within(fv, VIDEO_WAIT); } catch (e) { url = ''; }
+    if (!url) {                       // сеть не успела — не держим гостя на процентах
+      if (ac) ac.abort();
+      await stillOnly(STILL_WAIT);
       return;
     }
-
-    let url = '';
-    try { url = await within(fetchVideo(VID('intro-oktyabr')), 30000); } catch (e) { url = ''; }
-    vIntro.src = url || VID('intro-oktyabr');
+    vIntro.src = url;
     vIntro.preload = 'auto';
     vIntro.load();
-    if (vIntro.readyState < 4) await within(once(vIntro, 'canplaythrough'), url ? 4000 : 12000);
+    if (vIntro.readyState < 4) await within(once(vIntro, 'canplaythrough'), 3000);
     await fonts;
     target = 1;
     await filled();
     await wait(Math.max(0, 900 - (performance.now() - t0)));   // экран загрузки не мелькает
 
     const ok = await start(vIntro);
-    if (ok) { await firstFrame(vIntro); front(vIntro, 0); }
+    if (ok) { await firstFrame(vIntro); front(vIntro, 0); new Image().src = IMG.last; }   // резкий кадр — пока идёт полёт
     hideLoader();
 
     if (ok) {
@@ -148,14 +172,23 @@
     }
     setSt('ok');
     if (ok) await within(once(vIntro, 'ended'), 1500);
-    still.src = IMG.last;   // запасной кадр под видео
+    still.src = IMG.last;   // резкий кадр под видео
+    if (ok) revealStill(vIntro);
     afterIntro();
   }
 
-  function afterIntro() {
+  // «Гринсайд» (видео 2 МБ + фото 0,6 МБ) на телефоне качаем только когда гость тянется к стрелке
+  let greenWarm = false;
+  function warmGreen() {
+    if (greenWarm) return;
+    greenWarm = true;
     prepare(vFly, 'oktyabr-to-greenside');
-    const g = new Image(); g.src = IMG.green;
+    if (!green.getAttribute('src')) green.src = IMG.green;
+  }
+  function afterIntro() {
     const tab = $('.side-tab-left');
+    if (!lite) warmGreen();
+    else ['pointerover', 'pointerdown', 'focusin'].forEach(t => tab.addEventListener(t, warmGreen, { once: true, passive: true }));
     tab.classList.add('hint');
     setTimeout(() => tab.classList.remove('hint'), 6000);
   }
@@ -166,7 +199,7 @@
     if (busy || sec.dataset.st !== 'ok') return;
     busy = true;
     setSt('fly');
-    prepare(vFly, 'oktyabr-to-greenside');
+    warmGreen();
     if (vFly.readyState < 3) { sec.classList.add('waiting'); await within(once(vFly, 'canplaythrough'), 7000); sec.classList.remove('waiting'); }
     await wait(280);
     const ok = await start(vFly);
@@ -204,6 +237,7 @@
     }
     setSt('ok');
     busy = false;
+    if (ok) { if (still.getAttribute('src') !== IMG.last) still.src = IMG.last; revealStill(vBack); }
   }
 
   sec.addEventListener('click', e => {

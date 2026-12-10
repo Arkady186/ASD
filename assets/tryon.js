@@ -4,7 +4,8 @@
    Фото не покидает устройство. Если нейросеть не справилась — запасной режим «4 точки вручную».
    Рендер — WebGL: каждая часть кухни натягивается в перспективе снимка и освещается его светом. */
 import * as THREE from 'three';
-import { FACADES, TOPS, woodCanvas, marbleCanvas, speckCanvas, concreteCanvas, frameCanvas } from './apartment3d.js';
+// тот же адрес модуля, что в kvartal3d.js, — иначе браузер скачает и выполнит apartment3d.js второй раз
+import { FACADES, TOPS, woodCanvas, marbleCanvas, speckCanvas, concreteCanvas, frameCanvas } from './apartment3d.js?v=8';
 
 const CONTACTS = {
   phone: '+79185513330', phoneText: '+7 918 551-33-30',
@@ -177,10 +178,11 @@ function build() {
     <div class="tr-intro">
       <div class="tr-drop">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        <h3>Сфотографируйте свою кухню</h3>
-        <p>Нейросеть сама найдёт старую кухню, уберёт её и поставит на её место кухню ASD. Лучше всего получается прямая или угловая кухня, снятая спереди, — так, чтобы нижние шкафы целиком попали в кадр. Фото никуда не отправляется — всё считается прямо на вашем устройстве.</p>
-        <label class="btn tr-file">Сфотографировать или загрузить<input type="file" accept="image/*" capture="environment" hidden></label>
+        <h3>Сфотографируйте свою&nbsp;кухню</h3>
+        <p>Нейросеть найдёт старую кухню на&nbsp;фото и&nbsp;поставит на&nbsp;её место кухню ASD. Фото не&nbsp;покидает ваше устройство.</p>
+        <label class="btn tr-file">Загрузить фото кухни<input type="file" accept="image/*" capture="environment" hidden></label>
         <button type="button" class="tr-demo">Попробовать на примере</button>
+        <p class="tr-size">Для замены кухни браузер один раз скачает нейросети — около 150&nbsp;МБ с&nbsp;открытых серверов jsDelivr и&nbsp;Hugging Face, лучше по&nbsp;Wi&#8209;Fi. Ваше фото никуда не&nbsp;отправляется.</p>
       </div>
     </div>
     <div class="tr-work" hidden>
@@ -216,13 +218,13 @@ function build() {
           <div class="tr-man" hidden>
             <h4><b>1</b> Отметьте углы шкафов</h4>
             <p class="tr-warn" hidden></p>
-            <p>Перетащите 4 точки на углы нижних шкафов: верхние — по краю столешницы, нижние — по полу.</p>
+            <p>Перетащите 4 точки на углы нижних шкафов: две верхние точки — на край столешницы, две нижние — на пол.</p>
             <div class="tr-toggles">
               <label><input type="checkbox" data-r="lower" checked> Нижние шкафы</label>
               <label><input type="checkbox" data-r="upper"> Верхние шкафы</label>
             </div>
             <label class="tr-len">Длина кухни: <b>3,0 м</b><input type="range" min="1.2" max="6" step="0.1" value="3"></label>
-            <button type="button" class="tr-ghost tr-retry" hidden>Заменить автоматически</button>
+            <button type="button" class="tr-ghost tr-retry" hidden>Заменить автоматически (около 150&nbsp;МБ)</button>
           </div>
         </section>
         <section class="tr-step">
@@ -288,11 +290,22 @@ function build() {
       S.q.upper = [[S.W * 0.08, S.H * 0.12], [S.W * 0.92, S.H * 0.12], [S.W * 0.92, S.H * 0.36], [S.W * 0.08, S.H * 0.36]];
       if (preset) { S.len = preset.len; lenIn.value = S.len; setLenLabel(); }
       $('.tr-intro').hidden = true; $('.tr-work').hidden = false;
-      layout(); runAuto();
+      layout(); autoOrAsk();
     };
     im.src = src;
   }
-  $('.tr-file input').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; loadImage(URL.createObjectURL(f)); e.target.value = ''; });
+  $('.tr-file input').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); loadImage(u); setTimeout(() => URL.revokeObjectURL(u), 60000); e.target.value = ''; });
+
+  // На телефоне и при экономии трафика 150 МБ нейросетей без спроса не качаем (и вкладка не падает по памяти):
+  // если моделей ещё нет в кэше — сразу ручной режим и кнопка «Заменить автоматически (около 150 МБ)»
+  async function autoOrAsk() {
+    const save = !!(navigator.connection && navigator.connection.saveData);
+    if (innerWidth >= 900 && !save) return runAuto();
+    let cached = false;
+    try { const k = (await (await caches.open('asd-ai-v2')).keys()).map(r => r.url); cached = k.some(u => u.includes('aee6d22f')) && k.some(u => u.includes('/seg/')); } catch (e) { cached = false; }
+    if (cached) return runAuto();
+    manual('Нейросети для автоматической замены весят около 150 МБ — на телефоне это долго. Отметьте 4 угла нижних шкафов пальцем или нажмите «Заменить автоматически» (лучше по Wi‑Fi).');
+  }
   $('.tr-demo').addEventListener('click', () => loadImage(DEMO.src, DEMO));
 
   /* ---------- автоматический режим ---------- */
@@ -307,9 +320,9 @@ function build() {
     const tok = ++S.run;
     S.mode = 'busy'; S.geo = null; setMode(); clearRegions(); render();
     ai.hidden = false; step('load', 0);
-    aiNote.textContent = 'Две бесплатные нейросети работают прямо на вашем устройстве. Первый запуск скачивает модели (~150 МБ, лучше по Wi-Fi), дальше — из кэша. Обработка 30–90 секунд, на телефоне дольше.';
+    aiNote.textContent = 'Две бесплатные нейросети работают прямо на вашем устройстве. Первый запуск скачивает модели (около 150 МБ, лучше по Wi-Fi), дальше — из кэша. Обработка 30–90 секунд, на телефоне дольше.';
     try {
-      const AI = await import('./kitchen-ai.js');
+      const AI = await import('./kitchen-ai.js?v=20261210');
       await AI.loadModels(p => { if (tok === S.run) step('load', p); });
       if (tok !== S.run) return;
       step('seg'); await paint();

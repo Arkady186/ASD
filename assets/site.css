@@ -1,5 +1,25 @@
 /* ЖК «Октябрь Парк» — полноэкранные сцены, связанные видеопереходами */
 
+/* Шрифты на своём сайте (OFL, пакеты @fontsource): Spectral — заголовки и текст, Manrope — интерфейс.
+   Без Google Fonts: IP посетителей не уходит третьим лицам, нет двух лишних соединений */
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/spectral-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/spectral-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/spectral-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/spectral-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/spectral-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/spectral-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Spectral"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/spectral-cyrillic-400-italic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Spectral"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/spectral-latin-400-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/manrope-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/manrope-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/manrope-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/manrope-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/manrope-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/manrope-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/manrope-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/manrope-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/manrope-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
 :root {
   --bg: #1c1c1c;
   --surface: #262626;
@@ -11,6 +31,13 @@
   --paper: #c8c5ba;
   --paper-ink: #1c1c1c;
   --plan-room: #ece9e1;
+  /* латунь ASD — только для элементов ASD (как на asd-mebel.ru); общий --accent не меняем */
+  --asd: #C9A465;
+  --asd-hover: #D7B67C;
+  --asd-ink: #1c1c1c;
+  --ui: "Manrope", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --float-bg: rgba(22, 22, 22, .9);
+  --float-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 
   --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
@@ -38,6 +65,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+/* без висячих предлогов и одиноких слов в последней строке */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
 ul { padding: 0; list-style: none; }
 img, video, svg { display: block; }
 a { color: inherit; }
@@ -83,14 +113,17 @@ h3 { font-size: var(--step-lead); font-weight: 500; line-height: 1.15; letter-sp
 }
 .bar a { pointer-events: auto; }
 .bar::before {
-  content: ""; position: absolute; inset: 0 0 -48px 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(rgba(0, 0, 0, .5), rgba(0, 0, 0, 0)); /* taste-skill-ignore: нейтральная подложка под текстом на фото */
+  content: ""; position: absolute; inset: 0 0 -64px 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(14, 14, 14, .72), rgba(14, 14, 14, .38) 55%, rgba(14, 14, 14, 0)); /* taste-skill-ignore: нейтральная подложка под текстом на фото */
   transition: opacity .4s;
 }
 .wordmark {
   justify-self: start; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px;
   font-size: var(--step-lead); font-weight: 500; letter-spacing: -0.02em; white-space: nowrap;
 }
+.wordmark img { height: 22px; width: auto; flex: none; }
+.wm-x { opacity: .5; font-weight: 400; }
 .wordmark { grid-column: 1; }
 .btn-bar { grid-column: 2; min-height: 44px; padding: 10px 22px; }
 .nav { grid-column: 3; justify-self: end; display: flex; gap: 28px; align-items: center; }
@@ -99,11 +132,14 @@ h3 { font-size: var(--step-lead); font-weight: 500; line-height: 1.15; letter-sp
   transition: color .2s, opacity .2s;
 }
 .nav a:hover { color: var(--accent); }
-.nav a[aria-current="true"] { color: var(--accent); }
+.nav a[aria-current="true"] { color: var(--ink); text-decoration: underline 2px var(--accent); text-underline-offset: 8px; }
+.nav-phone { font-variant-numeric: tabular-nums; }
+.nav .nav-try { padding: 8px 14px; box-shadow: inset 0 0 0 1px rgba(241, 241, 239, .55); }
+.nav .nav-try:hover { background: var(--asd); color: var(--asd-ink); box-shadow: none; }
 
-/* Первый экран: шапка светлая поверх фото, слово-знак отдаём заголовку */
+/* Первый экран: шапка светлая поверх фото; «Октябрь Парк» показывает заголовок, в шапке остаётся знак ASD */
 body[data-view="sky"] .bar::before { opacity: 0; }
-body[data-view="sky"] .wordmark { visibility: hidden; }
+body[data-view="sky"] .wm-x, body[data-view="sky"] .wm-name { display: none; }
 body[data-view="sky"] .btn-bar { display: none; }
 body[data-hero="load"] .bar, body[data-hero="fly"] .bar { opacity: 0; pointer-events: none; }
 .bar { transition: opacity .5s var(--ease-io); }
@@ -172,7 +208,15 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .ld-bar { width: min(260px, 62vw); height: 2px; margin: 28px auto 12px; background: rgba(28, 28, 28, .14); overflow: hidden; }
 .ld-bar span { display: block; height: 100%; background: var(--paper-ink); transform: scaleX(0); transform-origin: 0 50%; }
 .ld-sub, .ld-num { text-shadow: 0 0 14px rgba(255, 255, 255, .7); }
-@media (max-width: 599px) { .ld-sub { font-size: 11.5px; letter-spacing: .12em; } }
+@media (max-width: 599px) { .ld-sub { font-size: 12px; letter-spacing: .12em; } }
+/* прямая ссылка на раздел: тёмная загрузка со светлым логотипом (под ней уже не небо) */
+.ld-logo-light { display: none; }
+.is-deep .loader, .loader.ld-dark { background: var(--bg); color: var(--ink); }
+.is-deep .loader .ld-logo, .loader.ld-dark .ld-logo { display: none; }
+.is-deep .loader .ld-logo-light, .loader.ld-dark .ld-logo-light { display: block; filter: none; }
+.is-deep .loader .ld-sub, .is-deep .loader .ld-num, .loader.ld-dark .ld-sub, .loader.ld-dark .ld-num { color: rgba(241, 241, 239, .72); text-shadow: none; }
+.is-deep .loader .ld-bar, .loader.ld-dark .ld-bar { background: rgba(241, 241, 239, .14); }
+.is-deep .loader .ld-bar span, .loader.ld-dark .ld-bar span { background: var(--ink); }
 .ld-num { font-size: 14px; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: rgba(28, 28, 28, .7); }
 
 /* ---------- Первый экран: облака → «Октябрь Парк» → «Гринсайд» ---------- */
@@ -245,7 +289,7 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
   background: rgba(24, 24, 24, .88); color: var(--ink);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
-.asd-card .eyebrow { color: var(--accent); letter-spacing: .14em; }
+.asd-card .eyebrow { color: var(--asd); letter-spacing: .14em; }
 .asd-card h2 { margin: 10px 0 12px; font-size: clamp(1.5rem, 1.05rem + 1vw, 2.05rem); }
 .asd-text { font-size: var(--step-small); line-height: 1.5; color: rgba(241, 241, 239, .82); }
 .asd-pluses { margin: 16px 0 14px; }
@@ -255,10 +299,10 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 }
 .asd-pluses li::before {
   content: ""; position: absolute; left: 2px; top: 14px; width: 12px; height: 7px;
-  border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg);
+  border-left: 2px solid var(--asd); border-bottom: 2px solid var(--asd); transform: rotate(-45deg);
 }
 .asd-pluses strong { font-weight: 600; color: var(--ink); }
-.asd-link { color: var(--accent); font-weight: 600; text-decoration: none; font-size: var(--step-small); }
+.asd-link { color: var(--asd); font-weight: 600; text-decoration: none; font-size: var(--step-small); }
 .asd-link:hover { text-decoration: underline; }
 .asd-legal { margin-top: 10px; font-size: 12px; color: rgba(241, 241, 239, .5); }
 
@@ -283,7 +327,6 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .side-tab-left:hover .st-arrow { transform: translateX(-5px); }
 .side-tab-right:hover .st-arrow { transform: translateX(5px); }
 .st-label { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
-.side-tab-right .st-label { transform: none; }
 .side-tab.hint .st-arrow { animation: ping 1.8s ease-out 1s 3; }
 @keyframes ping {
   from { box-shadow: 0 0 0 0 rgba(143, 166, 142, .75); }
@@ -292,14 +335,8 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 
 /* «Скоро» */
 .gr-title { margin-bottom: 18px; }
-.gr-soon {
-  display: inline-flex; align-items: center; gap: 12px; padding: 9px 18px 9px 14px;
-  border: 1px solid var(--accent); color: var(--accent);
-  font-size: 14px; letter-spacing: .26em; text-transform: uppercase;
-}
-.gr-soon::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: blink 1.6s ease-in-out infinite; }
-.gr-text { margin-top: 24px; }
-@keyframes blink { 50% { opacity: .25; } }
+.gr-soon { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--accent); }
+.gr-text { margin-top: 18px; }
 
 /* Ожидание видео на медленной сети */
 .view-sky.waiting::after {
@@ -310,7 +347,7 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .im-green.on, .side-tab.hint .st-arrow, .gr-soon::before { animation: none; }
+  .im-green.on, .side-tab.hint .st-arrow { animation: none; }
 }
 .no-js .ok-ui { position: relative; visibility: visible; min-height: 100svh; }
 .no-js .ok-ui [data-up], .no-js .ok-title .line > span { opacity: 1; transform: none; }
@@ -357,15 +394,15 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .facts dt { font-size: var(--step-small); color: var(--muted); }
 .facts dd { font-size: var(--step-lead); font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
 
-.places li + li { margin-top: 2px; }
+.js .places { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .places button {
-  display: block; width: 100%; text-align: left;
-  padding: 9px 12px; margin: 0 -12px; width: calc(100% + 24px);
-  background: transparent; border: 0; cursor: pointer;
-  font-size: var(--step-body); font-weight: 500; line-height: 1.3;
+  display: block; width: 100%; height: 100%; margin: 0; text-align: left;
+  padding: 10px 12px;
+  background: var(--surface); border: 0; cursor: pointer;
+  font-size: var(--step-small); font-weight: 500; line-height: 1.3;
   transition: background-color .2s, color .2s;
 }
-.places button:hover, .places button.is-on { background: var(--surface); color: var(--accent); }
+.places button:hover, .places button.is-on { background: #303030; color: var(--accent); }
 .js .places p { display: none; }
 .no-js .places p { font-size: var(--step-small); color: var(--muted); margin-bottom: 8px; }
 
@@ -417,6 +454,9 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .rooms button[aria-pressed="true"] small { color: var(--accent-ink); }
 .facts-dom { margin-top: 4px; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
 .facts-dom dd { font-size: var(--step-body); line-height: 1.3; white-space: normal; }
+.facts-dom .facts-wide { grid-column: 1 / -1; }
+.dom-asd { font-size: var(--step-body); align-self: flex-start; }
+.dom-asd:hover { text-decoration: underline; text-underline-offset: 4px; }
 .js .view-dom .media { transition: clip-path .95s var(--ease-io); }
 
 .facade { outline: none; }
@@ -443,22 +483,14 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
   content: ""; position: absolute; left: 0; top: .62em;
   width: 8px; height: 8px; background: var(--accent);
 }
-.visit {
-  position: absolute; z-index: 5; right: var(--m); top: calc(var(--bar-h) + 24px);
-  width: 380px; padding: 32px;
-  background: var(--paper); color: var(--paper-ink);
-  display: grid; gap: 18px;
-}
-.visit h2 { font-size: var(--step-head); }
-.visit-addr { font-size: var(--step-body); }
-.hours { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-.hours th { text-align: left; font-weight: 400; padding: 4px 0; }
-.hours td { text-align: right; padding: 4px 0; }
-.visit-phone { font-size: var(--step-lead); font-weight: 600; text-decoration: none; letter-spacing: -0.01em; }
-.visit-phone:hover { text-decoration: underline; text-underline-offset: 4px; }
-.visit .btn { background: var(--paper-ink); color: var(--paper); }
-.visit .btn:hover { background: #343434; }
+/* Карточка ASD на холле — того же вида, что на первом экране (без форм) */
+.holl-asd { z-index: 5; bottom: var(--m); width: clamp(300px, 26vw, 380px); display: grid; gap: 4px; }
+.holl-asd h2 { margin-bottom: 4px; }
+.holl-asd .asd-link { justify-self: start; }
+.holl-asd .btn { margin-top: 10px; }
 .legal { font-size: var(--step-small); line-height: 1.4; }
+.holl-legal { margin-top: 16px; color: var(--muted); font-size: 13px; }
+@media (min-width: 900px) { .holl-up { display: none; } }   /* «Подняться в квартиру» уже есть в шапке */
 
 /* ---------- Видеопереходы ---------- */
 .transit { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
@@ -491,7 +523,7 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .plan-rooms td { padding: 5px 0; }
 .plan-rooms tr:nth-child(odd) td { background: var(--surface); }
 .plan-rooms td:first-child { padding-left: 12px; }
-.plan-rooms td:last-child { text-align: right; padding-right: 12px; }
+.plan-rooms td:last-child { text-align: right; padding-right: 12px; white-space: nowrap; }
 .plan-rooms tr.total td { background: transparent; font-weight: 600; padding-top: 12px; }
 .plan-price strong { font-size: var(--step-lead); font-weight: 600; display: block; }
 .plan-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -512,7 +544,8 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 
 /* ---------- Без скриптов: сцены идут одна за другой ---------- */
 .no-js .view { min-height: auto; }
-.no-js .card, .no-js .visit, .no-js .panel, .no-js .legal { position: static; width: auto; margin: 0 var(--m) 32px; }
+.no-js .card, .no-js .holl-asd, .no-js .panel, .no-js .legal { position: static; width: auto; margin: 0 var(--m) 32px; }
+.no-js img[data-src] { display: none; }
 .no-js .side-right, .no-js .holl-info { margin-top: 0; }
 .no-js .view-kvartal .card:first-of-type, .no-js .view-dom .panel, .no-js .view-holl .card { margin-top: 32px; }
 .no-js .tip, .no-js .pop, .no-js .facade, .no-js .map, .no-js .only-phone, .no-js .btn-bar { display: none; }
@@ -529,8 +562,8 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
   .js .view-holl.is-active { display: flex; flex-direction: column; }
   .js .view-holl.is-active > * { flex-shrink: 0; }
   .view-holl .media { order: 1; }
-  .view-holl .visit { order: 2; }
-  .view-holl .holl-info { order: 3; padding-bottom: 48px; }
+  .view-holl .holl-info { order: 2; }
+  .view-holl .holl-asd { order: 3; margin: 0 var(--m) 40px; }
   .nav a { font-size: var(--step-small); }
 
 
@@ -545,7 +578,7 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
     position: relative; height: 100%; width: auto; aspect-ratio: var(--ar); transform: none !important;
   }
   .js .view-holl .plate { width: 100%; height: 100%; aspect-ratio: auto; }
-  .card, .panel, .visit {
+  .card, .panel {
     position: relative; inset: auto; width: auto; transform: none !important;
     margin: 0; padding: 28px var(--m);
   }
@@ -553,7 +586,6 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
   .card p, .panel p, .ticks, .places { max-width: 62ch; }
   .panel { overflow: visible; padding-top: 28px; }
   .js .view-dom .panel { transform: none; }
-  .visit { margin: -80px var(--m) 0; padding: 28px 24px; position: relative; z-index: 2; }
   .only-phone { display: inline-flex; margin-top: 24px; }
   .places button { padding: 12px; }
   .spot .dot, .spot .pulse { r: 24px; }
@@ -593,8 +625,7 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .k3d-bar {
   position: absolute; z-index: 6; left: 50%; top: calc(var(--bar-h) + 14px); transform: translateX(-50%);
   display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px;
-  background: rgba(24, 24, 24, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .25); white-space: nowrap;
+  background: var(--float-bg); box-shadow: var(--float-shadow); white-space: nowrap;
 }
 .k3d-btn {
   display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px;
@@ -615,23 +646,23 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .k3d-tog.is-on svg { stroke: #FFD27A; }
 .k3d-legend {
   position: absolute; z-index: 5; left: 50%; top: calc(var(--bar-h) + 66px); transform: translateX(-50%);
-  display: flex; gap: 16px; padding: 6px 14px; border-radius: 999px; background: rgba(24, 24, 24, .55);
+  display: flex; gap: 16px; padding: 6px 14px; border-radius: 999px; background: var(--float-bg); box-shadow: var(--float-shadow);
   font-size: 12.5px; color: var(--ink); white-space: nowrap;
 }
 .view-kvartal .side-left { transition: opacity .4s; }
 @media (min-width: 900px) { .view-kvartal.k3d-card-on .side-left { opacity: 0; pointer-events: none; } }
 .k3d-legend span, .k3d-kick { display: inline-flex; align-items: center; gap: 7px; }
-.lg-built, .lg-plan { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lg-built, .lg-plan { width: 12px; height: 12px; border-radius: 0; display: inline-block; }
 .lg-built { background: linear-gradient(90deg, #EDEAE4 0 33%, #B5714D 33% 66%, #563A2D 66%); }
 .lg-plan { border: 1.5px solid #fff; background: rgba(255, 255, 255, .25); }
 .k3d-hint {
   position: absolute; z-index: 5; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 9px 18px; border-radius: 999px;
-  background: rgba(24, 24, 24, .7); color: var(--ink); font-size: var(--step-small); white-space: nowrap; pointer-events: none;
+  background: var(--float-bg); box-shadow: var(--float-shadow); color: var(--ink); font-size: var(--step-small); white-space: nowrap; pointer-events: none;
 }
 .view-kvartal.is-3d .k3d-hint.is-gone { opacity: 0; transition-delay: 2s; }
 .k3d-tip {
-  position: absolute; z-index: 7; left: 0; top: 0; pointer-events: none; display: grid; gap: 2px; padding: 10px 14px; border-radius: 10px;
-  background: rgba(24, 24, 24, .9); color: var(--ink); font-size: var(--step-small); line-height: 1.35; max-width: 260px;
+  position: absolute; z-index: 7; left: 0; top: 0; pointer-events: none; display: grid; gap: 2px; padding: 10px 14px; border-radius: 0;
+  background: var(--float-bg); box-shadow: var(--float-shadow); color: var(--ink); font-size: var(--step-small); line-height: 1.35; max-width: 260px;
 }
 .k3d-tip[hidden] { display: none; }
 .k3d-tip b { font-size: 1rem; font-weight: 600; }
@@ -639,10 +670,10 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .k3d-pins { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
 .k3d-pin {
   position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border: 0; border-radius: 999px;
-  background: rgba(24, 24, 24, .82); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; transition: opacity .3s;
+  background: var(--float-bg); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; transition: opacity .3s;
 }
 .k3d-pin b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 12px; }
-.k3d-pin::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(24, 24, 24, .82); }
+.k3d-pin::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(22, 22, 22, .9); }
 .k3d-card {
   position: absolute; z-index: 7; left: var(--m); top: calc(var(--bar-h) + 14px); width: var(--card-w);
   padding: 22px 24px 24px; background: var(--bg); color: var(--ink); box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
@@ -658,12 +689,12 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .k3d-open {
   position: absolute; z-index: 4; left: 50%; top: calc(var(--bar-h) + 14px); transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border: 0; border-radius: 999px;
-  background: rgba(24, 24, 24, .8); color: var(--ink); font: inherit; font-size: var(--step-small); cursor: pointer;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+  background: var(--float-bg); color: var(--ink); font: inherit; font-size: var(--step-small); cursor: pointer;
+  box-shadow: var(--float-shadow);
 }
 .k3d-open[hidden] { display: none; }
 .k3d-open svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
-.k3d-open:hover { background: rgba(24, 24, 24, .92); }
+.k3d-open:hover { background: rgba(34, 34, 34, .95); }
 .view-kvartal.k3d-active .plate .map { opacity: 0; pointer-events: none; }
 .view-kvartal.is-3d .pop { left: calc(50% - 170px) !important; top: calc(var(--bar-h) + 112px) !important; }
 @media (max-width: 899px) {
@@ -692,23 +723,23 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 @media (min-width: 900px) { .view-kvartal.is-int .card.side, .view-kvartal.is-diving .card.side { opacity: 0; pointer-events: none; transition: opacity .4s; } }
 .apt-ui > * { pointer-events: auto; }
 .apt-top { position: absolute; top: calc(var(--bar-h) + 14px); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 999px;
-  background: rgba(24, 24, 24, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+  background: var(--float-bg); box-shadow: var(--float-shadow); white-space: nowrap; }
 .apt-top a { text-decoration: none; }
-.apt-cta { background: var(--accent); color: var(--accent-ink) !important; font-weight: 600; }
-.apt-cta:hover { background: var(--accent-hover); }
+.apt-cta { background: var(--asd); color: var(--asd-ink) !important; font-weight: 600; }
+.apt-cta:hover { background: var(--asd-hover); }
 .apt-info { position: absolute; left: var(--m); top: calc(var(--bar-h) + 14px); width: var(--card-w); padding: 22px 24px 24px;
-  background: rgba(28, 28, 28, .9); color: var(--ink); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  background: var(--float-bg); color: var(--ink); box-shadow: var(--float-shadow); }
 .apt-info h3 { font-size: var(--step-lead); font-weight: 400; line-height: 1.15; margin: 8px 0 10px; }
 .apt-info p:not(.k3d-kick) { color: var(--muted); font-size: var(--step-small); line-height: 1.5; margin: 0 0 16px; }
 .apt-info .k3d-btn { border: 1px solid rgba(255, 255, 255, .25); }
 .apt-mat { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(880px, calc(100% - 2 * var(--m)));
-  padding: 14px 18px 12px; background: rgba(24, 24, 24, .86); color: var(--ink); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  padding: 14px 18px 12px; background: var(--float-bg); color: var(--ink); box-shadow: var(--float-shadow); }
 .apt-mat[hidden] { display: none; }
 .apt-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .apt-lab { width: 92px; flex: none; color: var(--muted); font-size: 12.5px; }
-.apt-chip { display: inline-flex; align-items: baseline; gap: 6px; height: 34px; padding: 0 13px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px;
+.apt-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px;
   background: transparent; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; transition: background .2s, border-color .2s; }
-.apt-chip small { color: var(--muted); font-size: 11px; }
+.apt-chip small { color: var(--muted); font-size: 12px; }
 .apt-chip:hover { background: rgba(255, 255, 255, .08); }
 .apt-chip.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .apt-chip.is-on small { color: rgba(0, 0, 0, .55); }
@@ -717,7 +748,7 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .apt-cname { margin-left: 6px; font-size: 13.5px; }
 .apt-note { margin: 2px 0 0 98px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
 .apt-ui button:focus-visible, .apt-ui a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.k3d-card .btn.k3d-enter { border: 0; cursor: pointer; font: inherit; }
+.k3d-card .btn.k3d-enter { border: 0; cursor: pointer; }
 @media (max-width: 899px) {
   .apt-top { top: auto; bottom: auto; top: 10px; max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none; }
   .apt-top .apt-call span { display: none; }
@@ -736,18 +767,18 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 /* этапы работы ASD в квартире */
 .apt-ov { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
 .view-kvartal:not(.is-int) .apt-ov { display: none; }
-.apt-say { position: absolute; left: 0; top: 0; max-width: 240px; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: #fff; color: #1c1c1c;
-  font-size: 14px; line-height: 1.35; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); opacity: 0; transition: opacity .3s; }
-.apt-say.is-asd { background: var(--accent); color: var(--accent-ink); border-radius: 14px 14px 4px 14px; }
-.apt-notes { position: absolute; right: var(--m); top: calc(var(--bar-h) + 14px); width: 270px; padding: 16px 18px 12px; background: #FBF8F2; color: #2a2724;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .25); transform: rotate(1.2deg); opacity: 0; transition: opacity .4s;
-  background-image: repeating-linear-gradient(#FBF8F2 0 27px, #E3DCD0 27px 28px); }
-.apt-notes b { display: block; font-size: 15px; margin-bottom: 6px; }
+.apt-say { position: absolute; left: 0; top: 0; max-width: 260px; padding: 10px 14px; border-radius: 2px 2px 2px 0; background: #fff; color: #1c1c1c;
+  font-size: 15px; font-weight: 500; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); opacity: 0; transition: opacity .3s; }
+.apt-say.is-asd { background: var(--accent); color: var(--accent-ink); border-radius: 2px 2px 0 2px; }
+.apt-notes { position: absolute; right: var(--m); top: calc(var(--bar-h) + 14px); width: 300px; padding: 0 18px 14px; background: #FBF8F2; color: #2a2724;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .25); transform: rotate(1deg); opacity: 0; transition: opacity .4s;
+  background-image: repeating-linear-gradient(#FBF8F2 0 27px, #E3DCD0 27px 28px); background-position: 0 0; }
+.apt-notes b { display: block; font: 600 15px/28px var(--ui); margin: 0; }
 .apt-notes ul { margin: 0; padding: 0 0 0 18px; }
-.apt-notes li { font-size: 14px; line-height: 28px; font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: #233A6E; animation: apt-write .6s ease both; }
+.apt-notes li { font: italic 400 15px/28px "Spectral", Georgia, serif; color: #2a3a5e; white-space: nowrap; animation: apt-write .6s ease both; }
 @keyframes apt-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .apt-steps { list-style: none; margin: 0 0 14px; padding: 0; display: flex; gap: 6px; }
-.apt-steps li { display: flex; align-items: center; gap: 6px; flex: 1; font-size: 11px; color: var(--muted); }
+.apt-steps li { display: flex; align-items: center; gap: 6px; flex: 1; font-size: 12px; color: var(--muted); }
 .apt-steps li span { display: none; }
 .apt-steps i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); font-style: normal; font-size: 12px; flex: none; }
 .apt-steps li::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .2); }
@@ -755,11 +786,9 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .apt-steps li.is-on i { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .apt-steps li.is-done i { background: rgba(143, 166, 142, .25); border-color: var(--accent); color: var(--ink); }
 .apt-wait { color: var(--accent) !important; }
-.apt-info .btn { border: 0; cursor: pointer; font: inherit; }
+.apt-info .btn { border: 0; cursor: pointer; }
 @media (max-width: 899px) {
-  .apt-notes { right: 10px; top: auto; bottom: 10px; width: 210px; padding: 10px 12px 6px; }
-  .apt-notes li { font-size: 12.5px; line-height: 22px; }
-  .apt-say { max-width: 170px; font-size: 12.5px; }
+  .apt-say { max-width: 190px; font-size: 13.5px; }
   .apt-info .apt-steps { margin-bottom: 8px; }
 }
 
@@ -771,15 +800,17 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .tr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px var(--m) 12px; }
 .tr-head h2 { font-size: var(--step-lead); font-weight: 400; margin: 2px 0 0; }
 .tr-kick { margin: 0; color: var(--accent); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-.tr-x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
+.tr-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 0; background: rgba(255,255,255,.08); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
 .tr-intro[hidden] { display: none; }
 .tr-intro { flex: 1; display: grid; place-items: center; padding: 16px var(--m) 40px; }
-.tr-drop { max-width: 520px; text-align: center; padding: 40px 32px; border: 1.5px dashed rgba(255,255,255,.25); }
+.tr-drop { max-width: 520px; text-align: center; padding: 40px 32px; border: 1px solid rgba(255,255,255,.12); }
+.tr-drop svg { margin: 0 auto; }
 .tr-drop svg { width: 56px; height: 56px; fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linejoin: round; }
 .tr-drop h3 { font-size: var(--step-head); font-weight: 400; line-height: 1.05; margin: 12px 0; }
 .tr-drop p { color: var(--muted); margin: 0 0 24px; line-height: 1.5; }
 .tr-file { cursor: pointer; display: inline-flex; }
-.tr-demo { display: block; margin: 16px auto 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.tr-demo { display: block; margin: 8px auto 0; padding: 12px; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.tr-size { margin: 4px 0 0 !important; font-size: var(--step-small); line-height: 1.45; }
 .tr-work { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 360px; }
 .tr-work[hidden] { display: none; }
 .tr-stage { position: relative; min-height: 0; display: grid; place-items: center; padding: 8px 16px 16px var(--m); }
@@ -800,7 +831,7 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .tr-bar { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 12px rgba(0,0,0,.5); }
 .tr-bar i { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: rgba(24,24,24,.8); border: 2px solid #fff;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E"); background-size: 22px; background-position: center; background-repeat: no-repeat; }
-.tr-lab { position: absolute; top: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(24,24,24,.75); font-size: 13px; }
+.tr-lab { position: absolute; top: 12px; padding: 6px 12px; border-radius: 0; background: var(--float-bg); font-size: 13px; }
 .tr-lab.l { left: 12px; } .tr-lab.r { right: 12px; background: var(--accent); color: var(--accent-ink); }
 .tryon.is-cmp .tr-frame { cursor: ew-resize; }
 .tr-panel { overflow-y: auto; padding: 4px var(--m) 24px 8px; }
@@ -813,23 +844,22 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .tr-len { display: grid; gap: 6px; font-size: 14px; }
 .tr-len input { accent-color: var(--accent); width: 100%; }
 .tr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.tr-chips button { display: inline-flex; align-items: baseline; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
-.tr-chips button small { color: var(--muted); font-size: 11px; }
+.tr-chips button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+.tr-chips button small { color: var(--muted); font-size: 12px; }
 .tr-chips button.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .tr-chips button.is-on small { color: rgba(0,0,0,.55); }
 .tr-sws { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13.5px; }
 .tr-sws button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); background: var(--c); cursor: pointer; padding: 0; }
 .tr-sws button.is-on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
 .tr-sub { color: var(--muted); font-size: 12.5px !important; margin: 4px 0 6px !important; }
-.tr-go .btn { width: 100%; justify-content: center; border: 0; cursor: pointer; font: inherit; }
+.tr-go .btn { width: 100%; justify-content: center; border: 0; cursor: pointer; }
 .tr-go .btn[hidden] { display: none; }
 .tr-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-.tr-ghost { flex: 1; height: 40px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+.tr-ghost { flex: 1; min-height: 44px; border: 1px solid rgba(255,255,255,.25); border-radius: 0; background: none; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
 .tr-ghost[hidden] { display: none; }
 .tr-note { font-size: 12.5px !important; }
 .tr-cta { margin: 4px 0 8px; text-decoration: none; }
-.tr-msg a { flex: 1; text-align: center; padding: 9px 8px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--ink); font-size: 13px; text-decoration: none; white-space: nowrap; }
-.nav-try { color: var(--accent) !important; }
+.tr-msg a { flex: 1; text-align: center; padding: 12px 8px; border-radius: 0; background: rgba(255,255,255,.08); color: var(--ink); font-size: 13px; text-decoration: none; white-space: nowrap; }
 .apt-try { border: 1px solid rgba(255,255,255,.25) !important; }
 @media (max-width: 899px) {
   .tr-head { padding: 12px 16px 8px; }
@@ -847,7 +877,7 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .tr-ai[hidden] { display: none; }
 .tr-scan { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(180deg, rgba(143,166,142,0), rgba(143,166,142,.38), rgba(143,166,142,0)); animation: trscan 2.4s ease-in-out infinite alternate; will-change: transform; }
 @keyframes trscan { from { transform: translateY(-40%); } to { transform: translateY(400%); } }
-.tr-ai-card { position: relative; width: min(340px, 88%); padding: 16px 18px; background: rgba(22,22,22,.93); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+.tr-ai-card { position: relative; width: min(340px, 88%); padding: 16px 18px; background: var(--float-bg); border: 1px solid rgba(255,255,255,.12); border-radius: 0; box-shadow: var(--float-shadow); }
 .tr-ai ol { list-style: none; margin: 0; padding: 0; }
 .tr-ai li { display: flex; align-items: center; gap: 10px; padding: 6px 0; color: var(--muted); font-size: 14px; }
 .tr-ai li::before { content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); }
@@ -880,19 +910,23 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .k-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .k-chip {
   position: relative; aspect-ratio: 1; min-height: 44px; padding: 0; border: 0; border-radius: 0; cursor: pointer;
-  background: linear-gradient(135deg, var(--c1) 0 50%, var(--c2) 50% 100%);
+  background: linear-gradient(var(--c2) 0 18%, rgba(0, 0, 0, .28) 18% calc(18% + 1px), var(--c1) calc(18% + 1px));
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
   transition: transform .2s var(--ease-out), box-shadow .2s;
 }
 .k-chip:hover { transform: translateY(-2px); }
 .k-chip[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); transform: none; }
-.k-chip::after { content: attr(data-n); position: absolute; left: 4px; bottom: 2px; font-size: 11px; line-height: 1; font-weight: 600; color: #fff; mix-blend-mode: difference; font-variant-numeric: tabular-nums; }
-.k-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: stretch; margin-top: 2px; }
-.k-auto, .k-try { min-height: 48px; padding: 10px 16px; font-size: var(--step-small); font-weight: 600; line-height: 1.2; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; border-radius: 0; transition: background-color .2s, transform .2s var(--ease-out); }
-.k-auto { background: transparent; color: var(--ink); border: 1px solid rgba(255, 255, 255, .28); }
+/* п. 12: «пауза/пуск» — квадратная иконка 52×52, «Примерить» — обычная кнопка .btn в латуни ASD */
+.k-actions { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: stretch; margin-top: 2px; }
+.k-auto { display: grid; place-items: center; width: 52px; min-height: 52px; padding: 0; border-radius: 0; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1px solid rgba(255, 255, 255, .28); transition: background-color .2s; }
 .k-auto:hover { background: rgba(255, 255, 255, .08); }
-.k-try { background: var(--accent); color: var(--accent-ink); border: 0; }
-.k-try:hover { background: var(--accent-hover); transform: translateY(-2px); }
+.k-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.k-ico-play { display: none; fill: currentColor; stroke-width: 1.4; }
+.k-auto.is-paused .k-ico-pause { display: none; }
+.k-auto.is-paused .k-ico-play { display: block; }
+.btn.k-try, .btn.btn-asd { background: var(--asd); color: var(--asd-ink); text-align: center; }
+.btn.k-try:hover, .btn.btn-asd:hover { background: var(--asd-hover); }
 .k-legal { color: var(--muted) !important; }
 .holl-up { margin-top: 24px; }
 /* после появления слои карточки не держим отдельными: поверх WebGL-холста они давали артефакты */
@@ -906,10 +940,193 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
   .js .view-kitchen .plate { margin-left: min(0px, calc((100vw - 56svh * 1.7778) * .92)); }
   .kitchen-info { width: auto; padding: 22px var(--m) 40px; gap: 12px; }
   .k-chips { gap: 6px; }
-  .k-actions { grid-template-columns: 1fr; }
   /* пунктов меню стало больше: на узком экране меню листается вбок */
   .bar { grid-template-columns: auto minmax(0, 1fr); }
   .nav { justify-self: stretch; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-right: 4px; }
   .nav::-webkit-scrollbar { display: none; }
   .nav a { flex: none; }
+}
+
+/* =====================================================================
+   Правки 10.12: арт-директор (п. 1–23, 25), мобильная версия и скорость,
+   конкуренты (кнопки ASD, «Пропустить»), безопасность. Блок стоит последним,
+   поэтому перекрывает правила выше с той же специфичностью.
+   ===================================================================== */
+
+/* п. 14: интерфейс — Manrope, заголовки и абзацы — Spectral; мельче 12px не набираем */
+.nav, .btn, .k3d-btn, .k3d-legend, .k3d-pin, .k3d-hint, .k3d-tip, .k3d-open, .k3d-kick,
+.apt-chip, .apt-lab, .apt-steps, .apt-say, .apt-cname, .apt-note,
+.tr-chips button, .tr-ghost, .tr-kick, .tr-lab, .tr-msg a, .tr-demo,
+.k-auto, .k-try, .eyebrow, .k-eyebrow, .legal, .st-label, .ld-sub, .ld-num,
+.plan-nav button, .plan-close, .rooms small, .facts dt, .places button, .tip, .dock, .skip-video {
+  font-family: var(--ui);
+}
+.btn.k-try { padding: 12px 16px; font-size: 1rem; white-space: nowrap; }
+
+/* меню: цели касания не меньше 44px */
+.nav { gap: 22px; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; }
+.nav .nav-try { min-height: 40px; }
+/* постоянная заметная кнопка ASD в шапке на всех сценах (конкуренты, п. 1) */
+.nav .nav-phone { min-height: 40px; padding: 8px 14px; background: var(--asd); color: var(--asd-ink); font-weight: 600; white-space: nowrap; }
+.nav .nav-phone:hover { background: var(--asd-hover); color: var(--asd-ink); }
+@media (min-width: 900px) and (max-width: 1279px) { .wm-x, .wm-name { display: none; } .nav { gap: 16px; } }
+
+/* п. 2: в 3D-квартале и 3D-квартире кнопка шапки не висит над тулбаром 3D */
+body:has(.view-kvartal.is-3d) .btn-bar, body:has(.view-kvartal.is-int) .btn-bar { display: none; }
+
+/* п. 17: легенда 3D — слева, а не третьим слоем по центру; при открытой карточке дома прячется */
+@media (min-width: 900px) {
+  .k3d-legend { left: var(--m); transform: none; }
+  .view-kvartal.k3d-card-on .k3d-legend { opacity: 0; }
+}
+
+/* п. 16: ссылка «Кухни ASD для квартир этого квартала» */
+.dom-asd { display: inline-block; padding: 6px 0; }
+.asd-card .asd-link { display: inline-block; padding: 10px 0; }
+
+/* «Пропустить видео» во время видеопереходов (конкуренты, п. 5) */
+.skip-video {
+  position: fixed; z-index: 26; right: var(--m); bottom: calc(var(--m) + env(safe-area-inset-bottom));
+  min-height: 48px; padding: 12px 22px; border: 0; cursor: pointer;
+  background: rgba(20, 20, 20, .72); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(241, 241, 239, .6);
+  font-size: var(--step-body); font-weight: 600; line-height: 1.2;
+  opacity: 0; transition: opacity .3s;
+}
+.skip-video.is-on { opacity: 1; }
+.skip-video[hidden] { display: none; }
+.skip-video:hover { background: var(--ink); color: var(--bg); }
+
+/* нижняя панель ASD на телефоне (конкуренты, п. 2): примерить кухню + позвонить. Без форм */
+.dock { display: none; }
+
+/* «пропустить объём» для крупных целей: пины и образцы цвета */
+.k3d-pin::before { content: ""; position: absolute; inset: -6px; }
+.apt-sw, .tr-sws button { position: relative; }
+.apt-sw::after, .tr-sws button::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.tr-h::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.plan-nav button { min-height: 44px; }
+
+/* safe-area: шапка и карточки не уходят под вырез экрана */
+.bar { padding-left: max(var(--m), env(safe-area-inset-left)); padding-right: max(var(--m), env(safe-area-inset-right)); }
+
+@media (max-width: 899px) {
+  :root { --dock-h: calc(60px + env(safe-area-inset-bottom)); }
+
+  /* шапка: на телефоне только знак ASD, меню без «Примерить» (оно в нижней панели) */
+  .wordmark img { height: 20px; }
+  .wm-x, .wm-name { display: none; }
+  .nav .nav-try, .nav .nav-phone { display: none; }   /* обе кнопки ASD — в нижней панели */
+  .holl-asd { width: auto; }
+  .bar { gap: 12px; }
+  .nav { gap: 10px; }
+  .nav a { padding: 0 4px; font-size: 14px; }
+  /* п. 19: меню листается — края гаснут */
+  .nav { padding-left: 8px; padding-right: 16px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent); }
+  /* текст первого экрана не уходит под прозрачную шапку при прокрутке */
+  body[data-view="sky"] .bar { background: rgba(20, 20, 20, .72); }
+
+  .dock {
+    position: fixed; z-index: 35; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 8px max(var(--m), env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(var(--m), env(safe-area-inset-left));
+    background: var(--bg); box-shadow: 0 -1px 0 rgba(241, 241, 239, .1);
+    transition: opacity .3s, visibility 0s linear 0s;
+  }
+  .dock a {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 10px;
+    text-decoration: none; font-size: 15px; font-weight: 600; line-height: 1.15; text-align: center;
+  }
+  .dock-try { color: var(--ink); box-shadow: inset 0 0 0 1px rgba(241, 241, 239, .5); }
+  .dock-call { background: var(--asd); color: var(--asd-ink); }
+  .dock svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  body[data-hero="load"] .dock, body[data-hero="fly"] .dock,
+  body:has(.view-kvartal.is-int) .dock, body:has(.view-kvartal.is-diving) .dock { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s linear .3s; }
+  /* содержимое сцен не прячется под нижней панелью */
+  .js .view:not(.view-sky) { padding-bottom: var(--dock-h); }
+  .js .view-kvartal.is-int { padding-bottom: 0; }
+  .ok-ui, .gr-ui { padding-bottom: calc(var(--m) + var(--dock-h)); }
+  .skip-video { bottom: calc(var(--dock-h) + 12px); right: max(var(--m), env(safe-area-inset-right)); }
+  .pop { bottom: calc(var(--dock-h) + 10px); }
+
+  /* первый экран на маленьких телефонах: заголовок не на весь экран */
+  .ok-title { font-size: min(18vw, 13svh); }
+
+  /* п. 3: 3D-квартира на телефоне — живые люди не закрыты плашками */
+  .js .view-kvartal.is-int .media { height: calc(100svh - var(--bar-h)); }
+  .view-kvartal.is-int .card.side { display: none; }
+  .apt-notes { display: none; }
+  .apt-top .apt-try { display: none; }       /* примерка есть в нижней панели и меню */
+  .apt-info { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+  .apt-info .apt-steps, .apt-info .k3d-kick { grid-column: 1 / -1; }
+  .apt-info .btn { min-height: 44px; padding: 10px 16px; }
+  .apt-chip { height: 44px; }
+  .apt-sw { width: 36px; height: 36px; }
+  .apt-mat { bottom: calc(10px + env(safe-area-inset-bottom)); }
+
+  /* п. 4 и скорость P1.8: кнопки 3D-панели не сплющиваются, главная — «Квартира с кухней ASD» */
+  .k3d-bar { bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .k3d-bar > * { flex: none; }
+  .k3d-btn { height: 44px; }
+  .k3d-ico { width: 44px; }
+  .k3d-flat { order: -1; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .k3d-flat svg { stroke: currentColor; }
+  .k3d-bar [data-k="in"], .k3d-bar [data-k="out"], .k3d-bar .k3d-sep, .k3d-photo span { display: none; }
+  .k3d-photo { background: transparent; color: var(--ink); width: 44px; padding: 0; justify-content: center; }
+  /* 3D-квартал: вертикальный жест пальцем листает страницу, горизонтальный — вращает */
+  .view-kvartal:not(.is-int) .k3d-canvas { touch-action: pan-y; }
+  /* скорость P1.7: окошко объекта в 3D — плашкой внизу, а не на весь экран */
+  .view-kvartal.is-3d .pop { left: 10px !important; right: 10px; width: auto; top: auto !important; bottom: calc(var(--dock-h) + 10px); }
+
+  /* safe-area по бокам */
+  .ok-ui, .gr-ui { padding-left: max(var(--m), env(safe-area-inset-left)); padding-right: max(var(--m), env(safe-area-inset-right)); }
+  .card, .panel { padding-left: max(var(--m), env(safe-area-inset-left)); padding-right: max(var(--m), env(safe-area-inset-right)); }
+}
+@media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
+  .ok-lead { display: none; }
+}
+
+/* Альбомная ориентация телефона: фото слева во всю высоту, текст справа колонкой — сцена в один экран */
+@media (max-width: 899px) and (orientation: landscape) {
+  :root { --dock-h: 0px; }
+  .dock { display: none; }
+  .js .view:not(.view-sky) { padding-top: var(--bar-h); padding-bottom: 0; }
+  .js .view:not(.view-sky) .media, .js .view-holl .media, .js .view-kitchen .media {
+    position: fixed; left: 0; top: var(--bar-h); bottom: 0; width: 58%; height: auto; margin: 0;
+  }
+  .js .view:not(.view-sky) > .card, .js .view:not(.view-sky) > .panel, .js .view:not(.view-sky) > .holl-asd {
+    margin-left: 58% !important; width: auto !important;
+  }
+  .js .view-holl.is-active, .js .view-kitchen.is-active { display: block; }
+  .js .view-kitchen .plate { margin-left: min(0px, calc((58vw - (100svh - var(--bar-h)) * 1.7778) * .92)); }
+  .js .view-kvartal.is-int .media { width: 100%; }
+  .ok-title { font-size: min(14vw, 22svh); }
+  /* нижней панели нет — кнопки ASD возвращаются в шапку */
+  .nav .nav-try, .nav .nav-phone { display: inline-flex; min-height: 40px; }
+  .asd-card { max-width: 420px; }
+}
+
+/* =====================================================================
+   Правки 10.12 по отчёту контролёра качества (9-qa.md)
+   ===================================================================== */
+
+/* п. 7: текст для пожилых гостей — без 12–13px в карточке ASD и в сноске */
+.asd-text, .asd-pluses li { font-size: 15px; }
+.asd-legal { font-size: 13px; color: rgba(241, 241, 239, .72); }
+/* мелочь 6: процент загрузки на светлом небе читается лучше */
+.ld-num { font-size: 15px; color: rgba(28, 28, 28, .86); }
+
+/* п. 3: низкий экран ноутбука (1366×768) — панель «Дома» компактнее,
+   главная ссылка ASD поднята сразу под выбор комнат и видна без прокрутки */
+@media (min-width: 900px) and (max-height: 860px) {
+  .view-dom .panel { gap: 14px; padding-top: calc(var(--bar-h) + 20px); }
+  .view-dom .panel h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vh, 2.4rem); }
+  .rooms { margin-top: 0; }
+  .rooms button { padding: 10px 18px; }
+  .facts-dom { gap: 12px 20px; }
+  .view-dom .dom-asd { order: 1; }
+  .view-dom .facts-dom { order: 2; }
+  .view-dom .panel .only-phone { order: 3; }
 }

@@ -8,17 +8,19 @@
   const root = document.getElementById('kitchen');
   if (!root) return;
 
+  // sw: [цвет фасада, цвет столешницы по подписи] — образец на чипе: полоска столешницы над фасадом
+  const OAK = '#B98B5E', STONE = '#ECEAE5', DARK = '#4A4B4D';
   const KITCHENS = [
-    { name: 'Белый глянец', sub: 'AGT панели · белый камень', sw: ['#F1F0EC', '#D3CEC4'] },
-    { name: 'Шалфей и дуб', sub: 'Эмаль · столешница дуб', sw: ['#8E9B87', '#E9E4D8'] },
-    { name: 'Графит', sub: 'AGT глянец · тёмный камень', sw: ['#3A3C40', '#6E7075'] },
-    { name: 'Натуральный дуб', sub: 'ЛДСП · белый камень', sw: ['#C2A27E', '#EDEBE6'] },
-    { name: 'Глубокий синий', sub: 'Эмаль · белый камень', sw: ['#2F4058', '#EDE8DD'] },
-    { name: 'Терракота', sub: 'Эмаль · столешница дуб', sw: ['#B36A4C', '#EDE4D6'] },
-    { name: 'Капучино', sub: 'Плёнка ПВХ с рамкой · белый камень', sw: ['#C9B49A', '#EEECE7'] },
-    { name: 'Орех и белый', sub: 'ЛДСП · тёмный камень', sw: ['#6F5440', '#EDEBE6'] },
-    { name: 'Серый бархат', sub: 'AGT матовые · белый камень', sw: ['#8D9094', '#4A4B4D'] },
-    { name: 'Дуб в рамке', sub: 'Рамочные фасады · столешница дуб', sw: ['#B5946E', '#E8E2D4'] }
+    { name: 'Белый глянец', sub: 'AGT-панели · белый камень', sw: ['#F1F0EC', STONE] },
+    { name: 'Шалфей и дуб', sub: 'Эмаль · столешница дуб', sw: ['#8E9B87', OAK] },
+    { name: 'Графит', sub: 'AGT-панели, глянец · тёмный камень', sw: ['#3A3C40', DARK] },
+    { name: 'Дуб натуральный', sub: 'ЛДСП · белый камень', sw: ['#C2A27E', STONE] },
+    { name: 'Глубокий синий', sub: 'Эмаль · белый камень', sw: ['#2F4058', STONE] },
+    { name: 'Терракота', sub: 'Эмаль · столешница дуб', sw: ['#B36A4C', OAK] },
+    { name: 'Капучино', sub: 'Плёнка ПВХ с рамкой · белый камень', sw: ['#C9B49A', STONE] },
+    { name: 'Орех и белый', sub: 'ЛДСП · тёмный камень', sw: ['#6F5440', DARK] },
+    { name: 'Серый бархат', sub: 'AGT-панели, мат · белый камень', sw: ['#8D9094', STONE] },
+    { name: 'Дуб в рамке', sub: 'Рамочные фасады · столешница дуб', sw: ['#B5946E', OAK] }
   ];
   const N = KITCHENS.length;
   const BASE = 'assets/img/kitchen/';
@@ -31,7 +33,7 @@
   const cvs = $('.k-gl');
   const chipsBox = $('#k-chips');
   const autoBtn = $('#k-auto');
-  const nameEl = $('#k-name'), subEl = $('#k-sub'), numEl = $('#k-num'), live = $('#k-live');
+  const nameEl = $('#k-name'), subEl = $('#k-sub'), live = $('#k-live');
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   let cur = 0;
@@ -49,10 +51,9 @@
     b.type = 'button';
     b.className = 'k-chip';
     b.dataset.i = String(i);
-    b.dataset.n = String(i + 1);
     b.style.setProperty('--c1', k.sw[0]);
     b.style.setProperty('--c2', k.sw[1]);
-    b.setAttribute('aria-label', `${i + 1}. ${k.name}`);
+    b.setAttribute('aria-label', k.name);
     b.setAttribute('aria-pressed', String(i === 0));
     b.title = k.name;
     chipsBox.appendChild(b);
@@ -63,13 +64,15 @@
     const k = KITCHENS[i];
     nameEl.textContent = k.name;
     subEl.textContent = k.sub;
-    numEl.textContent = String(i + 1);
     chips.forEach((c, j) => c.setAttribute('aria-pressed', String(j === i)));
     if (announce) live.textContent = `${k.name}. ${k.sub}`;
   }
+  // Кнопка-иконка «пауза / пуск»: меняется только подпись для экранного диктора и подсказка
   function syncAutoBtn() {
-    autoBtn.setAttribute('aria-pressed', String(auto));
-    autoBtn.textContent = auto ? 'Остановить показ' : 'Запустить показ';
+    const label = auto ? 'Остановить показ' : 'Запустить показ';
+    autoBtn.classList.toggle('is-paused', !auto);
+    autoBtn.setAttribute('aria-label', label);
+    autoBtn.title = label;
   }
 
   /* ---------- Загрузка кадров ---------- */
@@ -79,7 +82,7 @@
     im.decoding = 'async';
     im.onload = () => res(im);
     im.onerror = () => res(null);
-    im.src = key === 'map' ? `${BASE}map.png?v=3` : `${BASE}k${key}.jpg?v=3`;
+    im.src = key === 'map' ? `${BASE}map.png?v=3` : `${BASE}k${key}.webp?v=4`;   // WebP: втрое легче JPEG
   }));
 
   let warmed = false;
@@ -282,7 +285,7 @@ void main(){
       warm();
       syncAutoBtn();
       // начинаем с первого вида, он совпадает с последним кадром видео
-      if (cur !== 0 && !anim) { cur = want = 0; still.src = `${BASE}k0.jpg?v=3`; cvs.hidden = true; if (gl) gl.has = -1; ui(0, false); }
+      if (cur !== 0 && !anim) { cur = want = 0; still.src = `${BASE}k0.webp?v=4`; cvs.hidden = true; if (gl) gl.has = -1; ui(0, false); }
       clearTimeout(timer);
       timer = setTimeout(() => { if (auto && active) go(1, false); }, 2600);
     },

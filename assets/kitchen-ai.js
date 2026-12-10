@@ -8,7 +8,8 @@
    По найденным границам строится геометрия новой кухни: столешница, фасады, верхние шкафы. */
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 const SEG = { base: 'https://cdn.jsdelivr.net/gh/Arkady186/ASD@65346db4ebd0d529831a49ecbca90a5cf68778ad/seg/', size: 60e6 };
-const LAMA = { url: 'https://huggingface.co/opencv/inpainting_lama/resolve/main/inpainting_lama_2025jan.onnx', size: 92591623 };
+// закреплено на коммит HF и проверяется по SHA-256 (аудит безопасности, п. 2.3)
+const LAMA = { url: 'https://huggingface.co/opencv/inpainting_lama/resolve/aee6d22f0a13e5e35af1c9a1c3afd62841fc6f3f/inpainting_lama_2025jan.onnx', size: 92591623, sha256: '7df918ac3921d3daf0aae1d219776cf0dc4e4935f035af81841b40adcf74fdf2' };
 
 /* классы ADE20K */
 const ID = { curtain: 18, blind: 63, wall: 0, floor: 3, windowpane: 8, cabinet: 10, plant: 17, shelf: 24, wardrobe: 35, box: 41, chest: 44, counter: 45, sink: 47, fridge: 50, flower: 66, countertop: 70, stove: 71, island: 73, towel: 81, tv: 89, bottle: 98, buffet: 99, washer: 107, basket: 112, oven: 118, microwave: 124, pot: 125, dishwasher: 129, hood: 133, vase: 135, tray: 137, plate: 142, glass: 147 };
@@ -40,6 +41,10 @@ async function fetchModel(m, onBytes) { // один файл (LaMa)
   if (hit) { onBytes(m.size); return new Uint8Array(await hit.arrayBuffer()); }
   const r = await fetch(m.url); if (!r.ok) throw new Error('model ' + r.status);
   const out = await readStream(r, m.size, onBytes);
+  if (m.sha256) {
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', out))].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (h !== m.sha256) throw new Error('model checksum');
+  }
   if (cache) cache.put(m.url, new Response(out.slice())).catch(() => {});
   onBytes(m.size); return out;
 }

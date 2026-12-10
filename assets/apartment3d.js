@@ -4,12 +4,19 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from './vendor/jsm/geometries/RoundedBoxGeometry.js';
-import { EffectComposer } from './vendor/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
-import { GTAOPass } from './vendor/jsm/postprocessing/GTAOPass.js';
-import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
 import { loadPeople, WALK_SPEED } from './people3d.js?v=7';
+
+// Постобработка (AO, свечение) нужна только на компьютере: модули грузятся по требованию, телефон их не качает
+let PP = null, ppP = null;
+function loadPP() {
+  if (!ppP) ppP = Promise.all([
+    import('./vendor/jsm/postprocessing/EffectComposer.js'), import('./vendor/jsm/postprocessing/RenderPass.js'),
+    import('./vendor/jsm/postprocessing/GTAOPass.js'), import('./vendor/jsm/postprocessing/UnrealBloomPass.js'),
+    import('./vendor/jsm/postprocessing/OutputPass.js')
+  ]).then(([a, b, c, d, e]) => { PP = { EffectComposer: a.EffectComposer, RenderPass: b.RenderPass, GTAOPass: c.GTAOPass, UnrealBloomPass: d.UnrealBloomPass, OutputPass: e.OutputPass }; })
+    .catch(e => { console.warn('postprocessing', e); });
+  return ppP;
+}
 
 const V3 = THREE.Vector3;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -22,13 +29,13 @@ const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /* ---------- Каталог: те же материалы, что в «Гиде по материалам» ASD ---------- */
 export const FACADES = [
-  { id: 'ldsp', name: 'ЛДСП', price: '₽', note: 'Ламинированная плита: самый доступный вариант, много древесных декоров.',
+  { id: 'ldsp', name: 'ЛДСП', price: '₽', note: 'Ламинированная плита: самый доступный вариант, много расцветок под\u00A0дерево.',
     colors: [['Дуб натуральный', 'wood', '#C2A27E'], ['Орех', 'wood', '#6F5440'], ['Белый', 'solid', '#EDEBE6'], ['Графит', 'solid', '#4A4B4D']], rough: 0.62, cc: 0 },
   { id: 'plenka', name: 'Плёнка ПВХ', price: '₽₽', note: 'МДФ в плёнке: фрезеровка и рамки, матовые и древесные цвета.',
     colors: [['Белый матовый', 'frame', '#EEECE7'], ['Капучино', 'frame', '#C9B49A'], ['Шалфей', 'frame', '#9DAA92']], rough: 0.55, cc: 0.1 },
   { id: 'hpl', name: 'Пластик HPL', price: '₽₽', note: 'Очень прочный слоистый пластик с тёмным торцом.',
     colors: [['Бетон', 'concrete', '#A9A6A0'], ['Белый камень', 'stone', '#E7E4DE'], ['Антрацит', 'solid', '#36383B']], rough: 0.5, cc: 0.15, edge: '#1A1A1A' },
-  { id: 'agt', name: 'AGT панели', price: '₽₽', note: 'МДФ с акриловым покрытием: глубокий глянец или бархатный мат.',
+  { id: 'agt', name: 'AGT-панели', price: '₽₽', note: 'МДФ с акриловым покрытием: глубокий глянец или бархатный мат.',
     colors: [['Белый глянец', 'gloss', '#F2F1EE'], ['Графит глянец', 'gloss', '#3C3E42'], ['Шампань', 'gloss', '#D9C7AE'], ['Серый мат', 'solid', '#8D9094']], rough: 0.06, cc: 1 },
   { id: 'emal', name: 'Эмаль', price: '₽₽₽', note: 'Окрашенный МДФ: любой цвет по каталогу, шёлковый блеск.',
     colors: [['Шалфей', 'paint', '#8E9B87'], ['Терракота', 'paint', '#B36A4C'], ['Глубокий синий', 'paint', '#2F4058'], ['Молочный', 'paint', '#ECE6DA']], rough: 0.32, cc: 0.35 },
@@ -43,8 +50,19 @@ export const TOPS = [
 
 /* ---------- Текстуры ---------- */
 function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+// Зерно: те же случайные квадратики s×s, что раньше рисовались через fillStyle/fillRect (десятки тысяч вызовов, ~3,5 с
+// на слабом CPU), но одним проходом по пикселям. Порядок вызовов rnd() прежний — текстуры не меняются.
 function grain(g, w, h, n, a, s = 2) {
-  for (let i = 0; i < n; i++) { g.fillStyle = rnd() > 0.5 ? `rgba(255,255,255,${a * rnd()})` : `rgba(0,0,0,${a * rnd()})`; g.fillRect(rnd() * w, rnd() * h, s, s); }
+  const CW = g.canvas.width, CH = g.canvas.height, im = g.getImageData(0, 0, CW, CH), d = im.data;
+  for (let i = 0; i < n; i++) {
+    const v = rnd() > 0.5 ? 255 : 0, al = a * rnd(), x0 = Math.floor(rnd() * w), y0 = Math.floor(rnd() * h), k = 1 - al, add = v * al;
+    for (let y = y0; y < y0 + s && y < CH; y++) {
+      for (let x = x0, o = (y * CW + x0) * 4; x < x0 + s && x < CW; x++, o += 4) {
+        d[o] = d[o] * k + add; d[o + 1] = d[o + 1] * k + add; d[o + 2] = d[o + 2] * k + add;
+      }
+    }
+  }
+  g.putImageData(im, 0, 0);
 }
 function T(c, { srgb = true, rep = true, aniso = 8 } = {}) {
   const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -466,9 +484,9 @@ export function createApartment(renderer, opts = {}) {
   const RED = '#C2410C';
   const mDims = [
     dim([-RX + 0.02, 0.03, -RZ + 0.03], [RX - 0.02, 0.03, -RZ + 0.03], '6 000 мм', RED, new V3(0, 0.08, 0)),
-    dim([-RX + 0.03, 0, -RZ + 0.03], [-RX + 0.03, RH, -RZ + 0.03], '2 750 мм', RED, new V3(0.08, 0, 0)),
+    dim([-RX + 0.03, 0, -RZ + 0.03], [-RX + 0.03, RH, -RZ + 0.03], '2 700 мм', RED, new V3(0.08, 0, 0)),
     dim([-RX + 0.03, 0.03, -RZ + 0.03], [-RX + 0.03, 0.03, RZ - 0.03], '4 200 мм', RED, new V3(0, 0.08, 0)),
-    dim([RX - 0.03, WIN.y0 - 0.05, WIN.z0], [RX - 0.03, WIN.y0 - 0.05, WIN.z1], 'окно 2 000', RED, new V3(0, 0.08, 0))
+    dim([RX - 0.03, WIN.y0 - 0.05, WIN.z0], [RX - 0.03, WIN.y0 - 0.05, WIN.z1], 'окно 2 000 мм', RED, new V3(0, 0.08, 0))
   ];
   const kDims = [
     dim([-RX, 2.52, -RZ + 0.4], [0.16, 2.52, -RZ + 0.4], '3 160 мм', '#2F6FE4', new V3(0, 0.07, 0)),
@@ -519,7 +537,12 @@ export function createApartment(renderer, opts = {}) {
     P.play(s.clip, s.fade == null ? 0.35 : s.fade, s.ts || 1);
     P.lookAt(s.look || null, 1, 1.0);
   }
-  loadPeople().then(pp => { Object.assign(PPL, pp); actors().forEach(a => { a.g.visible = false; scene.add(a.g); }); pose(0); }).catch(e => console.warn('people', e));
+  // 3D-люди (GLB ≈ 2,7 МБ) качаются только при входе в квартиру, а не при открытии 3D-квартала
+  let peopleP = null;
+  function ensurePeople() {
+    if (!peopleP) peopleP = loadPeople().then(pp => { Object.assign(PPL, pp); actors().forEach(a => { a.g.visible = false; scene.add(a.g); }); pose(0); }).catch(e => console.warn('people', e));
+    return peopleP;
+  }
 
   // речь и пожелания (HTML поверх 3D)
   const ov = opts.overlay || null;
@@ -537,8 +560,11 @@ export function createApartment(renderer, opts = {}) {
     if (el.textContent !== text) el.textContent = text;
     _p.set(P.g.position.x, 2.05, P.g.position.z).project(cam);
     const mob = W < 760, bw = el.offsetWidth || 240, bh = el.offsetHeight || 56;     // держим реплику в «свободной» зоне экрана
+    // на телефоне карточка этапа стоит поверх 3D во всю ширину — реплика встаёт ниже неё, а не под неё
+    let top = mob ? 96 : 146;
+    if (mob) { const info = ov.parentElement && ov.parentElement.querySelector('.apt-info'); if (info) top = Math.max(top, info.offsetTop + info.offsetHeight + 10); }
     const bx = clamp((_p.x + 1) / 2 * W, (mob ? 8 : 336) + bw / 2, W - 8 - bw / 2);
-    const by = clamp((1 - _p.y) / 2 * H, (mob ? 96 : 146) + bh, H - 24);
+    const by = clamp((1 - _p.y) / 2 * H, top + bh, H - 24);
     el.style.transform = `translate(${bx}px, ${by}px) translate(-50%, -100%)`;
   }
   function setNotes(n, show) {
@@ -620,15 +646,21 @@ export function createApartment(renderer, opts = {}) {
   const C1 = [DOOR_OUT, [-2.2, 1.3], [-0.6, 0.45], [0.15, -0.45]], M1 = [DOOR_OUT, [-2.2, 1.3], [-1.35, 0.7], [-1.5, 0.0]];
   const C_END = C1[C1.length - 1], M_END = M1[M1.length - 1];
   const TM0 = 0.9, TCa = plen(C1) / WALK, TMa = TM0 + plen(M1) / WALK;
+  // Реплики держим на экране не меньше ~3,5 с, чтобы их успели прочитать и люди старшего возраста.
+  // Этап 1, цикл: замер 5,2 с → две фразы заказчицы по 3,8 с → «Записал…» замерщика 3,6 с
+  const MEAS = 5.2, SAY_T = 3.8, NOTE_T = 3.6, CYCLE = MEAS + SAY_T * 2 + NOTE_T;
+  const T_MEAS = Math.max(TMa + 0.9, TCa + 3.6);    // приветствие заказчицы — не меньше 3,6 с
   const TARGETS = [[-1.5, 0.05, -RZ], [-RX, 1.2, -1.2], [RX, 1.3, 0.4], [-RX, 2.2, -RZ]].map(a => new V3(...a));
   const FIN_C = [-2.35, -0.3], FIN_M = [-1.75, -0.8];
   const C5 = [DOOR_OUT, [-2.2, 1.2], FIN_C], M5 = [DOOR_OUT, [-2.2, 1.5], [-1.5, 0.3], FIN_M];
-  const C5x = [FIN_C, [-2.2, 1.2], DOOR_OUT], M5x = [FIN_M, [-1.5, 0.3], [-2.2, 1.5], DOOR_OUT], STAY5 = 12.5;
+  const C5x = [FIN_C, [-2.2, 1.2], DOOR_OUT], M5x = [FIN_M, [-1.5, 0.3], [-2.2, 1.5], DOOR_OUT], STAY5 = 13.3;
   const T5C = 0.3, T5M = 1.0, TC5a = T5C + plen(C5) / WALK, TM5a = T5M + plen(M5) / WALK;
   const KITCHEN_C = new V3(-1.3, 1.1, -2.1);
   const GREET = 'Здравствуйте! Проходите, сейчас всё покажу';
-  const SAY2 = ['Отличный проект! Именно такую я хотела', 'Цвет и столешница — просто мечта'];
-  const SAY5 = ['Ого! Это же моя кухня! Просто невероятно!', 'Всё точно по проекту. Спасибо, ASD!'];
+  const SAY2 = ['Отличный проект! Именно такую кухню я и хотела', 'Цвет и столешница — просто мечта'];
+  const SAY5 = ['Ого! Это же моя кухня!', 'Всё точно по проекту. Спасибо, ASD!'];
+  const SAY2_T = 4.0;                                 // этап 2: смена фразы раз в 4 с
+  const S5A = 3.8, S5B = 7.8, S5M = 12.8;             // этап 5: фраза 1 → фраза 2 → замерщик (по 3,8–5 с)
   const FX = { laser: null, laserOn: false, tablet: false };
   const _hm = new V3(), _hc = new V3(), _he = new V3(), _hd2 = new V3(), _hdL = new V3(), _hz = new V3(), _hn = new V3(), _hf = new V3(), _hx = new V3(), _hmat = new THREE.Matrix4();
   function peopleStates(t) {
@@ -638,7 +670,8 @@ export function createApartment(renderer, opts = {}) {
     if (!Cp) return out;
     if (stage === 1) {
       const c = along(C1, WALK, t), m = along(M1, WALK, t - TM0);
-      const tm = t - TMa - 0.9, ph = tm >= 0 ? tm % 10 : -1, cyc = tm >= 0 ? Math.floor(tm / 10) : 0, measuring = ph >= 0 && ph < 5.2;
+      const tm = t - T_MEAS, ph = tm >= 0 ? tm % CYCLE : -1, cyc = tm >= 0 ? Math.floor(tm / CYCLE) : 0, measuring = ph >= 0 && ph < MEAS;
+      const say = ph < MEAS + SAY_T ? 0 : ph < MEAS + SAY_T * 2 ? 1 : 2;   // 0, 1 — фразы заказчицы, 2 — ответ замерщика
       // замерщик
       if (t < TM0) show(Mp, null);
       else if (!m.done) show(Mp, { x: m.x, z: m.z, clip: 'walk', h: m.h });
@@ -649,23 +682,24 @@ export function createApartment(renderer, opts = {}) {
         const w = clamp(ph * 2.2, 0, 1) * clamp((5.2 - ph) * 3, 0, 1) * clamp(((ph % 2.6)) * 3, 0, 1) * clamp((2.6 - (ph % 2.6)) * 3.4, 0, 1);
         Mp.aimArm('R', tg, Math.max(w, 0.0)); FX.laser = tg; FX.laserOn = w > 0.85; FX.tablet = true;
       } else {
-        show(Mp, { x: m.x, z: m.z, clip: 'tablet', face: C_END, look: ph > 6.2 ? _hc.set(C_END[0], 1.62, C_END[1]) : null }); FX.tablet = true;
-        out.sayM = ph > 8.4 ? 'Записал. Всё учтём в проекте' : '';
+        show(Mp, { x: m.x, z: m.z, clip: 'tablet', face: C_END, look: ph > MEAS + 1 ? _hc.set(C_END[0], 1.62, C_END[1]) : null }); FX.tablet = true;
+        out.sayM = say === 2 ? 'Записал. Всё учтём в\u00A0проекте' : '';
       }
       if (!(measuring)) Mp.aimArm('R', null);
       // заказчица
       if (!c.done) show(Cp, { x: c.x, z: c.z, clip: 'walk', h: c.h });
-      else if (t < TMa + 0.9 || ph < 0) { show(Cp, { x: c.x, z: c.z, clip: 'talk', face: m.done ? M_END : M1[1], look: _hm.set(m.x, 1.62, m.z) }); out.sayC = GREET; }
+      else if (ph < 0) { show(Cp, { x: c.x, z: c.z, clip: 'talk', face: m.done ? M_END : M1[1], look: _hm.set(m.x, 1.62, m.z) }); out.sayC = GREET; }
       else if (measuring) show(Cp, { x: c.x, z: c.z, clip: 'idle', face: M_END, look: _hm.set(m.x, 1.62, m.z) });
-      else { show(Cp, { x: c.x, z: c.z, clip: 'talk', face: M_END, look: _hm.set(m.x, 1.62, m.z) }); out.sayC = SAY[(cyc * 2 + Math.floor((ph - 5.2) / 2.4)) % SAY.length]; }
-      out.nNotes = tm >= 5 ? clamp(Math.floor((tm - 5) / 2.2) + 1, 0, WISH.length) : tm >= 0 ? Math.min(cyc * 2, WISH.length) : 0;
-      if (tm >= 5) out.nNotes = clamp(Math.floor((tm - 5) / 2.6) + 1, 0, WISH.length);
+      else if (say === 2) show(Cp, { x: c.x, z: c.z, clip: 'idle', face: M_END, look: _hm.set(m.x, 1.62, m.z) });
+      else { show(Cp, { x: c.x, z: c.z, clip: 'talk', face: M_END, look: _hm.set(m.x, 1.62, m.z) }); out.sayC = SAY[(cyc * 2 + say) % SAY.length]; }
+      // пожелание появляется в блокноте через секунду после того, как заказчица его назвала
+      out.nNotes = tm < 0 ? 0 : clamp(cyc * 2 + (ph >= MEAS + 1 ? 1 : 0) + (ph >= MEAS + SAY_T + 1 ? 1 : 0), 0, WISH.length);
       show(I1, null); show(I2, null);
     } else if (stage === 2) {
       show(Cp, { x: C_END[0], z: C_END[1], clip: t < 0.8 ? 'idle' : 'point', face: [KITCHEN_C.x, KITCHEN_C.z], look: KITCHEN_C });
       const lk = (t % 9) > 5.5;
       show(Mp, { x: M_END[0], z: M_END[1], clip: 'tablet', face: C_END, look: lk ? _hc.set(C_END[0], 1.62, C_END[1]) : null }); FX.tablet = true; Mp.aimArm('R', null);
-      out.sayC = t > 1.2 ? SAY2[Math.floor((t - 1.2) / 3.4) % SAY2.length] : '';
+      out.sayC = t > 1.2 ? SAY2[Math.floor((t - 1.2) / SAY2_T) % SAY2.length] : '';
       show(I1, null); show(I2, null);
     } else if (stage === 3) {
       const pc = [C_END, [-0.6, 0.45], [-2.2, 1.3], DOOR_OUT], pm = [M_END, [-2.2, 1.3], DOOR_OUT];
@@ -682,12 +716,12 @@ export function createApartment(renderer, opts = {}) {
       const cx = along(C5x, WALK, t - tl), mx = along(M5x, WALK, t - tl - 0.7), leaving = t >= tl;
       if (t < T5C) show(Cp, null); else if (!c.done) show(Cp, { x: c.x, z: c.z, clip: 'walk', h: c.h });
       else if (leaving) { if (cx.done) show(Cp, null); else show(Cp, { x: cx.x, z: cx.z, clip: 'walk', h: cx.h }); }
-      else show(Cp, { x: FIN_C[0], z: FIN_C[1], clip: ph < 0 ? 'idle' : ph < 7 ? 'wow' : 'talk', face: [KITCHEN_C.x, KITCHEN_C.z], look: ph < 0 ? null : KITCHEN_C });
+      else show(Cp, { x: FIN_C[0], z: FIN_C[1], clip: ph < 0 ? 'idle' : ph < S5B ? 'wow' : 'talk', face: [KITCHEN_C.x, KITCHEN_C.z], look: ph < 0 ? null : KITCHEN_C });
       if (t < T5M) show(Mp, null); else if (!m.done) show(Mp, { x: m.x, z: m.z, clip: 'walk', h: m.h });
       else if (leaving) { if (t - tl - 0.7 < 0) show(Mp, { x: FIN_M[0], z: FIN_M[1], clip: 'idle', face: FIN_C }); else if (mx.done) show(Mp, null); else show(Mp, { x: mx.x, z: mx.z, clip: 'walk', h: mx.h }); }
-      else show(Mp, { x: FIN_M[0], z: FIN_M[1], clip: ph >= 0 && ph < 7 ? 'point' : 'idle', face: [KITCHEN_C.x + 0.3, KITCHEN_C.z], look: ph >= 0 && ph < 7 ? KITCHEN_C : _hc.set(FIN_C[0], 1.62, FIN_C[1]) });
+      else show(Mp, { x: FIN_M[0], z: FIN_M[1], clip: ph >= 0 && ph < S5B ? 'point' : 'idle', face: [KITCHEN_C.x + 0.3, KITCHEN_C.z], look: ph >= 0 && ph < S5B ? KITCHEN_C : _hc.set(FIN_C[0], 1.62, FIN_C[1]) });
       Mp.aimArm('R', null);
-      if (ph >= 0 && !leaving) { out.sayC = ph < 3.6 ? SAY5[0] : ph < 7 ? SAY5[1] : ''; out.sayM = ph >= 7 && ph < 12 ? 'Хотите такую же? Закажите бесплатный замер' : ''; }
+      if (ph >= 0 && !leaving) { out.sayC = ph < S5A ? SAY5[0] : ph < S5B ? SAY5[1] : ''; out.sayM = ph >= S5B && ph < S5M ? 'Хотите такую же? Закажите бесплатный замер' : ''; }
       show(I1, null); show(I2, null);
     } else { actors().forEach(a => show(a, null)); Mp && Mp.aimArm('R', null); }
     return out;
@@ -753,7 +787,7 @@ export function createApartment(renderer, opts = {}) {
     bubble(bubbleM, PPL.measurer, PS.sayM, !!PS.sayM && !!PPL.measurer && PPL.measurer.g.visible);
     setNotes(stage === 2 ? WISH.length : PS.nNotes, stage === 1 && PS.nNotes > 0 || stage === 2);
     // размеры помещения
-    mDims.forEach((d, i) => showDim(d, stage === 1 ? easeOut((t - 4 - i * 2.2) / 0.6) : stage === 2 ? 0.35 * (1 - easeOut(t / 1.5)) : 0));
+    mDims.forEach((d, i) => showDim(d, stage === 1 ? easeOut((t - (T_MEAS - 0.8) - i * 2.2) / 0.6) : stage === 2 ? 0.35 * (1 - easeOut(t / 1.5)) : 0));
     kDims.forEach((d, i) => showDim(d, stage === 2 ? easeOut((t - 2.2 - i * 0.35) / 0.5) : stage === 3 ? 1 - easeOut(t / 1) : 0));
     // чертёж
     kParts.forEach((p, i) => { if (!p.bp) return;
@@ -788,7 +822,7 @@ export function createApartment(renderer, opts = {}) {
     stage = 0; tS = 0; finishK = -1; setFinish(0); pose(0);
   }
   function next() { if (stage < 5) { stage = stage === 0 ? 1 : stage + 1; tS = 0; pose.notified = false; if (stage === 2 || stage === 3) Object.assign(goal, { yaw: 0.62, pitch: 0.2, dist: 4.6 }); if (stage === 4) Object.assign(goal, homeView); if (opts.onStage) opts.onStage(stage); } }
-  function build() { if (stage === 0) next(); }
+  function build() { ensurePeople(); if (stage === 0) next(); }
   function showBuilt() { stage = 5; tS = 0; pose(0); }
 
 
@@ -839,6 +873,15 @@ export function createApartment(renderer, opts = {}) {
   const perf = { ema: 0.016, n: 0 };
   function makeComposer() {
     if (lite || noComposer) return;
+    if (!PP) {
+      loadPP().then(() => {
+        if (!PP || composer || !api.active || noComposer) return;
+        makeComposer();
+        if (composer) { composer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.5)); composer.setSize(W, H); }
+      });
+      return;
+    }
+    const { EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass } = PP;
     const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, rt); composer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.5));
     composer.addPass(new RenderPass(scene, cam));
@@ -896,7 +939,8 @@ export function createApartment(renderer, opts = {}) {
     const gl = renderer.getContext(), cv = renderer.domElement, w = cv.width, h = cv.height, px = new Uint8Array(4);
     let sum = 0, n = 0;
     renderer.setRenderTarget(null);
-    for (let i = 1; i < 8; i++) for (let j = 1; j < 6; j++) { gl.readPixels(Math.floor(w * i / 8), Math.floor(h * j / 6), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); sum += (px[0] * 0.3 + px[1] * 0.59 + px[2] * 0.11) / 255; n++; }
+    // 12 точек вместо 35: каждое чтение readPixels останавливает видеокарту
+    for (let i = 1; i < 5; i++) for (let j = 1; j < 4; j++) { gl.readPixels(Math.floor(w * i / 5), Math.floor(h * j / 4), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); sum += (px[0] * 0.3 + px[1] * 0.59 + px[2] * 0.11) / 255; n++; }
     return sum / n;
   }
   function darkGuard() {
@@ -915,7 +959,8 @@ export function createApartment(renderer, opts = {}) {
   const api = {
     active: false, scene, cam, state, FACADES, TOPS,
     get phase() { return stage === 0 ? 'empty' : stage === 5 ? 'built' : 'building'; }, get stage() { return stage; }, next,
-    enter() { resetParts(); Object.assign(st, homeView); Object.assign(goal, homeView); enterFly(); api.active = true; resize(W, H); },
+    enter() { ensurePeople(); resetParts(); Object.assign(st, homeView); Object.assign(goal, homeView); enterFly(); api.active = true; resize(W, H); },
+    preloadPeople: ensurePeople,   // kvartal3d.js может вызвать заранее, например в начале «нырка» в окно
     exit() { api.active = false; fly = null; },
     build, showBuilt, reset: resetParts, setFacade, setTop, resize, frame, bind,
     home() { Object.assign(goal, homeView); },

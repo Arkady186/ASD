@@ -2,24 +2,34 @@
 <html lang="ru" class="no-js">
 <head>
 <meta charset="utf-8">
+<meta name="copyright" content="© 2026 ASD">
+<!-- CSP: вставлена последним шагом. Любая правка двух встроенных <script> (в <head> и importmap) требует пересчитать их sha256 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net 'sha256-PVZdm6l2w0P7SsNVV5b1flWizMw+5pjGzC3xgUsikZU=' 'sha256-dZoJxxVyGoHGoV4yKJk/gXpzDqFRESzJFW+aV1/gETc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ЖК «Октябрь Парк» — квартиры в Ростове-на-Дону</title>
-<meta name="description" content="Жилой квартал из 22 домов на 62 гектарах в Октябрьском районе Ростова-на-Дону: своя школа, три детских сада, стадион и парк. Студии и квартиры от 2,9 млн ₽.">
+<title>Кухни ASD для ЖК «Октябрь Парк» — Ростов-на-Дону</title>
+<meta name="description" content="Кухни ASD под планировки ЖК «Октябрь Парк» в Ростове-на-Дону: 3D-квартал, примерка кухни на своё фото, бесплатный замер и дизайн-проект. Квартал из 22 домов на 62 гектарах.">
 <meta name="theme-color" content="#1c1c1c">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/img/asd-logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Кухни ASD для ЖК «Октябрь Парк»">
+<meta property="og:description" content="3D-квартал, кухня ASD под планировку и примерка кухни на своё фото. Замер и дизайн-проект бесплатно.">
+<meta property="og:image" content="https://arkady186.github.io/ASD/assets/img/kitchen/k0.jpg">
+<meta property="og:locale" content="ru_RU">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/spectral-cyrillic-500-normal.woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/intro-first.jpg">
 <link rel="preload" as="image" href="assets/img/asd-logo.svg">
-<link rel="stylesheet" href="assets/site.css?v=9">
-<script>document.documentElement.classList.replace('no-js', 'js'); window.__tryon = location.hash === '#primerka'; if (location.hash === '#kvartira') { window.__kvartira = true; history.replaceState(null, '', '#kvartal'); }</script>
+<link rel="stylesheet" href="assets/site.css?v=20261210">
+<script>document.documentElement.classList.replace('no-js', 'js'); window.__tryon = location.hash === '#primerka'; if (/^#(kvartal|kvartira|dom|holl|kitchen|primerka)$/.test(location.hash)) document.documentElement.classList.add('is-deep'); if (location.hash === '#kvartira') { window.__kvartira = true; history.replaceState(null, '', '#kvartal'); }</script>
 </head>
 <body data-view="sky">
 
-<!-- Загрузка: фон совпадает с первым кадром видео, поэтому переход в интро без скачка -->
+<!-- Загрузка: фон совпадает с первым кадром видео, поэтому переход в интро без скачка.
+     По прямой ссылке на раздел (#dom, #holl…) загрузка тёмная, со светлым логотипом -->
 <div class="loader" id="loader" role="status" aria-live="polite">
   <div class="ld-box">
     <img class="ld-logo" src="assets/img/asd-logo.svg" width="315" height="115" alt="ASD">
+    <img class="ld-logo ld-logo-light" src="assets/img/asd-logo-light.svg" width="315" height="115" alt="ASD">
     <p class="ld-sub">Мебель, созданная для вашего дома</p>
     <div class="ld-bar" aria-hidden="true"><span></span></div>
     <p class="ld-num"><span class="sr-only">Загрузка </span><span id="ld-pct">0</span>%</p>
@@ -29,15 +39,15 @@
 <a class="skip" href="#kvartal">К содержанию</a>
 
 <header class="bar">
-  <a class="wordmark" href="#sky" data-go="sky">Октябрь Парк</a>
+  <a class="wordmark" href="#sky" data-go="sky"><img src="assets/img/asd-logo-light.svg" width="315" height="115" alt="ASD"><span class="wm-x" aria-hidden="true">×</span><span class="wm-name">Октябрь Парк</span></a>
   <a class="btn btn-bar" href="#dom" data-go="next" data-bar-cta>Изучить дом поближе</a>
   <nav class="nav" aria-label="Разделы">
     <a href="#kvartal" data-go="kvartal">Квартал</a>
-    <a href="#dom" data-go="dom">Квартиры</a>
+    <a href="#dom" data-go="dom">Дом</a>
     <a href="#holl" data-go="holl">Холл</a>
-    <a href="#kitchen" data-go="kitchen">Интерьер</a>
+    <a href="#kitchen" data-go="kitchen">Кухня ASD</a>
     <a class="nav-try" href="#primerka" data-tryon>Примерить кухню</a>
-    <a class="nav-phone" href="tel:+78005550562">8 800 555-05-62</a>
+    <a class="nav-phone" href="tel:+79185513330" aria-label="Позвонить в ASD: +7 918 551-33-30">+7&nbsp;918&nbsp;551-33-30</a>
   </nav>
 </header>
 
@@ -63,41 +73,41 @@
         </h1>
         <p class="ok-lead" data-up style="--d:3">22&nbsp;дома на&nbsp;62&nbsp;гектарах в&nbsp;Октябрьском районе: своя школа, три детских сада, стадион и&nbsp;парк.</p>
         <div class="ok-actions" data-up style="--d:4">
-          <a class="btn" href="#kvartal" data-go="kvartal">Выбрать 3D-план</a>
+          <a class="btn" href="#kvartal" data-go="kvartal">Открыть 3D-генплан</a>
         </div>
       </div>
 
       <button type="button" class="side-tab side-tab-left" data-green="go" aria-label="Перелететь к ЖК «Гринсайд»">
         <span class="st-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
-        <span class="st-label">ЖК Гринсайд</span>
+        <span class="st-label">ЖК «Гринсайд»</span>
       </button>
 
       <aside class="asd-card" data-up style="--d:5" aria-labelledby="t-asd">
         <p class="eyebrow">Кухни ASD для «Октябрь Парка»</p>
         <h2 id="t-asd">Кухня точно под&nbsp;вашу планировку</h2>
-        <p class="asd-text">Проектируем и&nbsp;делаем кухни для квартир этого квартала: от&nbsp;замера до&nbsp;монтажа.</p>
+        <p class="asd-text">Для квартир этого квартала&nbsp;— от&nbsp;замера до&nbsp;монтажа.</p>
         <ul class="asd-pluses">
           <li><strong>Стоимость кухни можно включить в&nbsp;ипотеку</strong>&nbsp;*</li>
           <li>Замер и&nbsp;дизайн-проект бесплатно</li>
         </ul>
-        <a class="asd-link" href="#primerka" data-tryon>Примерить кухню на&nbsp;своё фото&nbsp;→</a>
         <p class="legal asd-legal">* Условия уточняйте у&nbsp;менеджера ASD.</p>
+        <a class="asd-link" href="#primerka" data-tryon>Примерить кухню на&nbsp;своё фото&nbsp;→</a>
       </aside>
     </div>
 
     <div class="gr-ui">
       <div class="gr-main">
-        <p class="eyebrow" data-up style="--d:0">Жилой квартал в&nbsp;центре Ростова-на-Дону</p>
+        <p class="eyebrow" data-up style="--d:0">ЖК от&nbsp;СК10 в&nbsp;центре Ростова&#8209;на&#8209;Дону</p>
         <h2 class="gr-title" data-up style="--d:1">Гринсайд</h2>
-        <p class="gr-soon" data-up style="--d:2">Скоро</p>
-        <p class="gr-text" data-up style="--d:3">Готовим кухни ASD под планировки «Гринсайда». Скоро здесь можно будет выбрать квартиру и&nbsp;собрать кухню так&nbsp;же, как в&nbsp;«Октябрь Парке».</p>
+        <p class="gr-soon eyebrow" data-up style="--d:2">Скоро</p>
+        <p class="gr-text" data-up style="--d:3">Готовим кухни ASD под&nbsp;планировки «Гринсайда».</p>
         <div class="gr-actions" data-up style="--d:4">
           <button type="button" class="btn btn-ghost" data-green="back">Вернуться в&nbsp;«Октябрь Парк»</button>
         </div>
       </div>
       <button type="button" class="side-tab side-tab-right" data-green="back" aria-label="Вернуться к ЖК «Октябрь Парк»">
         <span class="st-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
-        <span class="st-label">ЖК Октябрь Парк</span>
+        <span class="st-label">ЖК «Октябрь Парк»</span>
       </button>
     </div>
   </section>
@@ -106,8 +116,9 @@
   <section class="view view-kvartal" id="kvartal" aria-labelledby="t-kvartal">
     <div class="media" data-media>
       <div class="plate" data-w="1920" data-h="1094" style="--ar: 1920 / 1094">
-        <img src="assets/img/kvartal.webp" width="1920" height="1094" decoding="async"
+        <img data-src="assets/img/kvartal.webp" width="1920" height="1094" decoding="async"
              alt="Квартал «Октябрь Парк» с высоты: дома, школа, стадион и парк">
+        <noscript><img src="assets/img/kvartal.webp" width="1920" height="1094" alt="Квартал «Октябрь Парк» с высоты: дома, школа, стадион и парк"></noscript>
         <svg class="map" viewBox="0 0 1920 1094" aria-label="Генплан квартала" role="group">
           <defs>
             <mask id="spot-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1094">
@@ -122,13 +133,13 @@
     </div>
 
     <div class="card side side-left">
-      <h2 id="t-kvartal" data-in>Город в городе на&nbsp;62&nbsp;гектарах</h2>
-      <p data-in>Квартал на улице Таганрогской. Школа, детские сады, стадион и&nbsp;парк стоят внутри квартала, а не через дорогу.<span class="hint-touch"> Сдвиньте фото вбок, чтобы увидеть весь генплан, и нажмите на точку.</span></p>
+      <h2 id="t-kvartal" data-in>Город в&nbsp;городе на&nbsp;62&nbsp;гектарах</h2>
+      <p data-in>Квартал на&nbsp;улице Таганрогской. Школа, детские сады, стадион и&nbsp;парк&nbsp;— внутри, а&nbsp;не через дорогу.<span class="hint-touch"> Сдвиньте фото вбок, чтобы увидеть весь генплан, и&nbsp;нажмите на&nbsp;точку.</span></p>
       <dl class="facts" data-in>
         <div><dt>Домов</dt><dd>22</dd></div>
         <div><dt>Этажей</dt><dd>20–25</dd></div>
         <div><dt>Квартир</dt><dd>3&nbsp;624</dd></div>
-        <div><dt>Первые дома</dt><dd>IV кв. 2026</dd></div>
+        <div><dt>Первые дома</dt><dd>IV&nbsp;квартал 2026</dd></div>
       </dl>
       <a class="btn only-phone" href="#dom" data-go="dom">Изучить дом поближе</a>
     </div>
@@ -136,14 +147,14 @@
     <div class="card side side-right">
       <h3 data-in>Что внутри квартала</h3>
       <ul class="places" data-in>
-        <li><button type="button" data-spot="school">Школа на 2&nbsp;500 мест</button><p>Своя школа с бассейном и оборудованными классами.</p></li>
+        <li><button type="button" data-spot="school">Школа на&nbsp;2&nbsp;500&nbsp;мест</button><p>Своя школа с бассейном и оборудованными классами.</p></li>
         <li><button type="button" data-spot="kindergarten">Три детских сада</button><p>765 мест на территории ЖК.</p></li>
-        <li><button type="button" data-spot="sport">Стадион и спорт</button><p>Стадион, площадки с тренажёрами, спортивно-оздоровительный комплекс.</p></li>
-        <li><button type="button" data-spot="park">Парк на 1 гектар</button><p>Аллеи, велодорожки и тенистые скверы.</p></li>
+        <li><button type="button" data-spot="sport">Стадион и&nbsp;спорт</button><p>Стадион, площадки с тренажёрами, спортивно-оздоровительный комплекс.</p></li>
+        <li><button type="button" data-spot="park">Парк на&nbsp;1&nbsp;гектар</button><p>Аллеи, велодорожки и тенистые скверы.</p></li>
         <li><button type="button" data-spot="church">Храм</button><p>Запланирован в квартале.</p></li>
         <li><button type="button" data-spot="playground">Детские площадки</button><p>Детские и спортивные площадки во дворах.</p></li>
-        <li><button type="button" data-spot="parking">Паркинг на 672 места</button><p>Подземный паркинг и наземные парковки.</p></li>
-        <li><button type="button" data-spot="cafe">Кафе и магазины</button><p>Помещения на первых этажах домов.</p></li>
+        <li><button type="button" data-spot="parking">Паркинг на&nbsp;672&nbsp;места</button><p>Подземный паркинг и наземные парковки.</p></li>
+        <li><button type="button" data-spot="cafe">Кафе и&nbsp;магазины</button><p>Помещения на первых этажах домов.</p></li>
       </ul>
     </div>
 
@@ -157,8 +168,10 @@
   <section class="view view-dom" id="dom" aria-labelledby="t-dom">
     <div class="media" data-media>
       <div class="plate" data-w="2752" data-h="1536" style="--ar: 2752 / 1536">
-        <img src="assets/img/dom.jpg" width="2752" height="1536" decoding="async"
+        <img data-src="assets/img/dom.webp" data-srcset="assets/img/dom-1600.webp 1600w, assets/img/dom.webp 2752w" sizes="(max-width: 899px) 104vh, 100vw"
+             width="2752" height="1536" decoding="async"
              alt="Фасад дома в ЖК «Октябрь Парк»: белые, терракотовые и шоколадные секции, лоджии">
+        <noscript><img src="assets/img/dom.webp" width="2752" height="1536" alt="Фасад дома в ЖК «Октябрь Парк»: белые, терракотовые и шоколадные секции, лоджии"></noscript>
         <svg class="facade" id="facade" viewBox="0 0 2752 1536" tabindex="0" role="application"
              aria-label="Фасад дома. Стрелки выбирают квартиру, Enter открывает планировку.">
           <defs>
@@ -176,22 +189,22 @@
     <div class="panel">
       <h2 id="t-dom" data-in>Выберите квартиру прямо на&nbsp;фасаде</h2>
       <p data-in>
-        <span class="hint-pointer">Наведите на окна, и мы покажем, какая за ними квартира. Нажмите, чтобы открыть планировку.</span>
-        <span class="hint-touch">Нажмите на окна, чтобы открыть планировку квартиры. Фото фасада сдвигается вбок.</span>
+        <span class="hint-pointer">Наведите курсор на&nbsp;окно&nbsp;— покажем, какая за&nbsp;ним квартира. Нажмите, чтобы открыть планировку.</span>
+        <span class="hint-touch">Нажмите на&nbsp;окно, чтобы открыть планировку квартиры. Фото фасада можно сдвинуть вбок.</span>
       </p>
       <div class="rooms" role="group" aria-label="Сколько комнат" data-in>
-        <button type="button" data-rooms="0" aria-pressed="false"><span>Студии</span><small>от 18,6 м² · от 2,9 млн ₽</small></button>
-        <button type="button" data-rooms="1" aria-pressed="false"><span>1-комнатные</span><small>от 33,8 м² · от 4,4 млн ₽</small></button>
-        <button type="button" data-rooms="2" aria-pressed="false"><span>2-комнатные</span><small>от 44,4 м² · от 5,5 млн ₽</small></button>
-        <button type="button" data-rooms="3" aria-pressed="false"><span>3-комнатные</span><small>от 64,5 м² · от 7,7 млн ₽</small></button>
+        <button type="button" data-rooms="0" aria-pressed="false"><span>Студии</span><small>от&nbsp;18,6&nbsp;м²</small></button>
+        <button type="button" data-rooms="1" aria-pressed="false"><span>1-комнатные</span><small>от&nbsp;33,8&nbsp;м²</small></button>
+        <button type="button" data-rooms="2" aria-pressed="false"><span>2-комнатные</span><small>от&nbsp;44,4&nbsp;м²</small></button>
+        <button type="button" data-rooms="3" aria-pressed="false"><span>3-комнатные</span><small>от&nbsp;64,5&nbsp;м²</small></button>
       </div>
       <dl class="facts facts-dom" data-in>
-        <div><dt>Потолки</dt><dd>2,7 м</dd></div>
-        <div><dt>Стены</dt><dd>монолит и блоки</dd></div>
-        <div><dt>Отделка</dt><dd>white box или готовый ремонт</dd></div>
-        <div><dt>Ипотека</dt><dd>семейная от 3,5%</dd></div>
+        <div><dt>Потолки</dt><dd>2,7&nbsp;м</dd></div>
+        <div><dt>Стены</dt><dd>монолит и&nbsp;блоки</dd></div>
+        <div class="facts-wide"><dt>Отделка</dt><dd>предчистовая (white box) или готовый ремонт</dd></div>
       </dl>
-      <a class="btn only-phone" href="#holl" data-go="holl">Войти в холл</a>
+      <a class="asd-link dom-asd" href="#kvartira" data-go="kvartira" data-in>Кухни ASD для&nbsp;квартир этого квартала&nbsp;→</a>
+      <a class="btn only-phone" href="#holl" data-go="holl">Войти в&nbsp;холл</a>
     </div>
 
     <div class="tip" id="tip" hidden></div>
@@ -201,33 +214,31 @@
   <section class="view view-holl" id="holl" aria-labelledby="t-holl">
     <div class="media" data-media>
       <div class="plate" data-w="1672" data-h="941" style="--ar: 1672 / 941">
-        <img src="assets/img/holl.jpg" width="1672" height="941" decoding="async" loading="lazy"
-             alt="Холл подъезда «Октябрь Парк»: камень, дерево, почтовые ящики и лифты">
+        <img data-src="assets/img/holl.jpg" width="1672" height="941" decoding="async"
+             alt="Холл подъезда в ЖК «Октябрь Парк»: камень, дерево, почтовые ящики и лифты">
+        <noscript><img src="assets/img/holl.jpg" width="1672" height="941" alt="Холл подъезда в ЖК «Октябрь Парк»: камень, дерево, почтовые ящики и лифты"></noscript>
       </div>
     </div>
 
     <div class="card side side-left holl-info">
-      <h2 id="t-holl" data-in>Холлы в камне и&nbsp;дереве</h2>
+      <h2 id="t-holl" data-in>Холлы в&nbsp;камне и&nbsp;дереве</h2>
       <ul class="ticks" data-in>
-        <li>Дизайнерские входные группы и холлы</li>
-        <li>Колясочные в подъездах</li>
-        <li>Мойка лап для собак в каждом подъезде</li>
-        <li>Безбарьерная среда от двора до лифта</li>
+        <li>Дизайнерские входы и&nbsp;холлы</li>
+        <li>Колясочные в&nbsp;подъездах</li>
+        <li>Мойка лап для&nbsp;собак в&nbsp;каждом подъезде</li>
+        <li>Безбарьерная среда от&nbsp;двора до&nbsp;лифта</li>
         <li>Закрытая территория, видеонаблюдение, умные домофоны</li>
       </ul>
-      <a class="btn btn-block holl-up" href="#kitchen" data-go="kitchen" data-in>Подняться в квартиру</a>
+      <a class="btn btn-block holl-up" href="#kitchen" data-go="kitchen" data-in>Подняться в&nbsp;квартиру</a>
+      <p class="legal holl-legal" data-in>Застройщик: ССК. Информация на&nbsp;сайте не&nbsp;является публичной офертой.</p>
     </div>
 
-    <aside class="visit" aria-labelledby="t-visit" data-in>
-      <h2 id="t-visit">Офис продаж</h2>
-      <p class="visit-addr">Ростов-на-Дону,<br>ул. Таганрогская, 132/4</p>
-      <table class="hours">
-        <tr><th scope="row">Пн–пт</th><td>9:00–20:00</td></tr>
-        <tr><th scope="row">Сб–вс</th><td>9:00–18:00</td></tr>
-      </table>
-      <a class="visit-phone" href="tel:+78005550562">8 800 555-05-62</a>
-      <a class="btn btn-block" href="tel:+78005550562">Записаться на экскурсию</a>
-      <p class="legal">Застройщик: ССК. Не является публичной офертой.</p>
+    <!-- Карточка ASD: без форм и без сбора данных, только ссылки -->
+    <aside class="asd-card holl-asd" aria-labelledby="t-holl-asd" data-in>
+      <p class="eyebrow">Кухни ASD для «Октябрь Парка»</p>
+      <h2 id="t-holl-asd">Замер и&nbsp;дизайн-проект бесплатно</h2>
+      <a class="asd-link" href="#primerka" data-tryon>Примерить кухню на&nbsp;своё фото&nbsp;→</a>
+      <a class="btn btn-block btn-asd" href="tel:+79185513330">Позвонить в&nbsp;ASD</a>
     </aside>
   </section>
 
@@ -235,28 +246,36 @@
   <section class="view view-kitchen" id="kitchen" aria-labelledby="t-kitchen">
     <div class="media" data-media>
       <div class="plate" data-w="1920" data-h="1080" style="--ar: 1920 / 1080">
-        <img class="k-still" src="assets/img/kitchen/k0.jpg?v=3" width="1920" height="1080" decoding="async" loading="lazy"
-             alt="Тёплая квартира в «Октябрь Парк»: кухня ASD с островом, панорамное окно во двор, диван и обеденная зона">
+        <img class="k-still" data-src="assets/img/kitchen/k0.webp?v=4" width="1920" height="1080" decoding="async"
+             alt="Тёплая квартира в ЖК «Октябрь Парк»: кухня ASD с островом, панорамное окно во двор, диван и обеденная зона">
+        <noscript><img src="assets/img/kitchen/k0.webp?v=4" width="1920" height="1080" alt="Тёплая квартира в ЖК «Октябрь Парк»: кухня ASD с островом, панорамное окно во двор, диван и обеденная зона"></noscript>
         <canvas class="k-gl" width="1920" height="1080" aria-hidden="true" hidden></canvas>
       </div>
     </div>
 
     <div class="card side side-left kitchen-info">
-      <p class="k-eyebrow" data-in>Кухня ASD · вид <span id="k-num">1</span> из 10</p>
+      <p class="k-eyebrow" data-in>Кухня ASD</p>
       <h2 id="t-kitchen" data-in>Один гарнитур, десять&nbsp;характеров</h2>
-      <p class="k-now" data-in><strong id="k-name">Белый глянец</strong><span id="k-sub">AGT панели · белый камень</span></p>
+      <p class="k-now" data-in><strong id="k-name">Белый глянец</strong><span id="k-sub">AGT-панели · белый камень</span></p>
       <div class="k-chips" id="k-chips" role="group" aria-label="Выберите вид кухни" data-in></div>
       <div class="k-actions" data-in>
-        <button type="button" class="k-auto" id="k-auto" aria-pressed="true">Остановить показ</button>
-        <a class="k-try" href="#primerka" data-tryon>Примерить на своё фото</a>
+        <button type="button" class="k-auto" id="k-auto" aria-label="Остановить показ" title="Остановить показ"><svg class="k-ico k-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg class="k-ico k-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+        <a class="btn k-try" href="#primerka" data-tryon>Примерить на&nbsp;своё фото</a>
       </div>
-      <p class="legal k-legal" data-in>3D-визуализация. Интерьер и отделка показаны для примера. Подберём цвета, фасады и столешницу под вашу квартиру.</p>
+      <p class="legal k-legal" data-in>3D-визуализация, интерьер для&nbsp;примера. Цвета, фасады и&nbsp;столешницу подберём под&nbsp;вашу квартиру.</p>
       <span class="sr-only" id="k-live" aria-live="polite"></span>
     </div>
   </section>
 
   <div class="transit" id="transit" aria-hidden="true"></div>
+  <button type="button" class="skip-video" id="skip-video" hidden>Пропустить видео&nbsp;→</button>
 </main>
+
+<!-- Телефон: две постоянные кнопки ASD. Только ссылки, без форм и сбора данных -->
+<nav class="dock" aria-label="Кухни ASD">
+  <a class="dock-try" href="#primerka" data-tryon>Примерить кухню</a>
+  <a class="dock-call" href="tel:+79185513330" aria-label="Позвонить в ASD: +7 918 551-33-30"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>Позвонить в&nbsp;ASD</a>
+</nav>
 
 <dialog class="plan" id="plan" aria-labelledby="plan-title">
   <div class="plan-draw" id="plan-draw"></div>
@@ -264,29 +283,21 @@
     <h2 id="plan-title">Квартира</h2>
     <p class="plan-floor" id="plan-floor"></p>
     <table class="plan-rooms" id="plan-rooms"></table>
-    <p class="plan-price"><strong id="plan-price"></strong> Цена этой квартиры по запросу.</p>
     <div class="plan-nav" role="group" aria-label="Соседние квартиры">
       <button type="button" data-step="left">Соседняя слева</button>
       <button type="button" data-step="right">Соседняя справа</button>
       <button type="button" data-step="up">Этажом выше</button>
       <button type="button" data-step="down">Этажом ниже</button>
     </div>
-    <a class="btn btn-block" href="tel:+78005550562">Узнать цену и наличие</a>
-    <p class="plan-note">Планировка ориентировочная: точную по выбранной квартире пришлём по запросу.</p>
+    <a class="btn btn-block btn-asd" href="#kvartira" data-go="kvartira">Собрать кухню ASD в&nbsp;3D&nbsp;→</a>
+    <p class="plan-note">Планировка ориентировочная. Точную планировку уточняйте в&nbsp;офисе продаж застройщика.</p>
   </div>
   <button type="button" class="plan-close" id="plan-close">Закрыть</button>
 </dialog>
 
-<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
-<script src="assets/intro.js?v=1"></script>
-<script src="assets/site.js?v=8"></script>
-<script src="assets/kitchen-scene.js" defer></script>
-<script type="module" src="assets/kvartal3d.js?v=7"></script>
-<script type="module">
-  // «Примерить кухню на своё фото»: модуль грузится только по нажатию
-  const openTry = () => import('./assets/tryon.js').then(m => m.openTryon());
-  document.addEventListener('click', e => { const b = e.target.closest('[data-tryon]'); if (!b) return; e.preventDefault(); openTry(); });
-  if (window.__tryon) openTry();
-</script>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"},"integrity":{"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs":"sha256-9T7UeS51jnIy93nUeeuJMbl/86suO5oz7gDRJR/9qtY=","https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.mjs":"sha256-dF63wM5vGKaqUhlxsod7q8f/sn7stYqzvG5e9Gkmcug="}}</script>
+<script src="assets/intro.js?v=20261210"></script>
+<script src="assets/site.js?v=20261210"></script>
+<script src="assets/kitchen-scene.js?v=20261210" defer></script>
 </body>
 </html>

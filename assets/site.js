@@ -12,6 +12,9 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 899px)');
+  // Папка assets/: модули (3D-квартал, примерка) подгружаются отсюда только когда нужны
+  const ASSETS = new URL('.', (document.currentScript && document.currentScript.src) || location.href).href;
+  const VER = '20261210';
 
   // Порядок сцен и видео между соседними; обратный путь: файл с суффиксом -back
   const SCENES = ['sky', 'kvartal', 'dom', 'holl', 'kitchen'];
@@ -19,14 +22,14 @@
   const VIDEO = { 'kvartal>dom': 'kvartal-to-dom', 'dom>holl': 'dom-to-holl', 'holl>kitchen': 'holl-to-kitchen' };
   // Первый кадр перехода совпадает с кадром сцены, из которой он начинается
   const POSTER = {
-    sky: 'assets/img/sky.jpg', kvartal: 'assets/img/kvartal.webp',
-    dom: 'assets/img/dom.jpg', holl: 'assets/img/holl.jpg', kitchen: 'assets/img/kitchen/k0.jpg?v=3'
+    kvartal: 'assets/img/kvartal.webp',
+    dom: 'assets/img/dom.webp', holl: 'assets/img/holl.jpg', kitchen: 'assets/img/kitchen/k0.webp?v=4'
   };
   const CTA = {
     kvartal: ['Изучить дом поближе', '#dom', 'dom'],
     dom: ['Войти в холл', '#holl', 'holl'],
     holl: ['Подняться в квартиру', '#kitchen', 'kitchen'],
-    kitchen: ['Записаться на экскурсию', 'tel:+78005550562', null]
+    kitchen: ['Позвонить в ASD', 'tel:+79185513330', null]
   };
 
   const body = document.body;
@@ -50,8 +53,8 @@
       v.setAttribute('muted', '');
       v.setAttribute('playsinline', '');
       v.preload = 'none';
-      v.poster = POSTER[from];
-      v.src = `assets/video/${name}.mp4${name.startsWith('holl-to-kitchen') ? '?v=3' : ''}`;
+      if (POSTER[from]) v.poster = POSTER[from];
+      v.src = `assets/video/${name}.mp4${name.startsWith('holl-to-kitchen') ? '?v=4' : ''}`;
       transit.appendChild(v);
       videos[name] = v;
     }
@@ -64,11 +67,66 @@
     return v;
   }
 
+  // На телефоне заранее качаем только видео «вперёд по ходу», назад — по требованию
   function warmAround(id) {
     const i = SCENES.indexOf(id);
-    if (SCENES[i + 1]) warm(id, SCENES[i + 1]);
-    if (SCENES[i - 1]) warm(id, SCENES[i - 1]);
+    if (SCENES[i + 1]) { warm(id, SCENES[i + 1]); wake(SCENES[i + 1]); }
+    if (SCENES[i - 1]) { if (!phone.matches) warm(id, SCENES[i - 1]); wake(SCENES[i - 1]); }
   }
+
+  /* ---------- Картинки сцен: грузим при подходе к сцене ----------
+     Все сцены position:fixed и «в окне», поэтому loading=lazy не помогает:
+     у невидимых сцен src лежит в data-src и проставляется здесь */
+  function wake(id) {
+    const sc = document.getElementById(id);
+    if (!sc) return;
+    $$('img[data-src]', sc).forEach(img => {
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src'); img.removeAttribute('data-srcset');
+    });
+  }
+
+  /* ---------- 3D-квартал: модуль (three.js и ~30 файлов) грузится при подходе к «Кварталу» ---------- */
+  let k3dP = null;
+  function load3D() {
+    if (!k3dP) {
+      k3dP = import(`${ASSETS}kvartal3d.js?v=${VER}`).then(() => {
+        // страховка: если модуль сам не открыл 3D, а гость уже на «Квартале» — открываем
+        setTimeout(() => {
+          const k = window.OP3D;
+          if (k && current === 'kvartal' && !busy && !k.isOpen() && k.mode === 'photo') k.open(0);
+        }, 2500);
+      }).catch(e => { k3dP = null; console.warn('3D-генплан не загрузился', e); });
+    }
+    return k3dP;
+  }
+  const prefetch3D = e => { if (e.target.closest && e.target.closest('[data-go="kvartal"], [data-go="kvartira"]')) load3D(); };
+  ['pointerover', 'pointerdown', 'focusin'].forEach(t => document.addEventListener(t, prefetch3D, { passive: true }));
+
+  /* ---------- Примерка: модуль грузится только по нажатию ---------- */
+  let tryP = null;
+  function openTry() {
+    if (!tryP) tryP = import(`${ASSETS}tryon.js?v=${VER}`);
+    tryP.then(m => m.openTryon()).catch(e => { tryP = null; console.warn('Примерка не загрузилась', e); });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tryon]');
+    if (!b) return;
+    e.preventDefault();
+    openTry();
+  });
+
+  /* ---------- «Пропустить видео» во время видеопереходов ---------- */
+  const skipBtn = $('#skip-video');
+  let skipAll = false, skipNow = null;
+  function showSkip(on) {
+    if (!skipBtn) return;
+    if (on) { skipBtn.hidden = false; requestAnimationFrame(() => skipBtn.classList.add('is-on')); }
+    else { skipBtn.classList.remove('is-on'); skipBtn.hidden = true; }
+  }
+  function skip() { skipAll = true; if (skipNow) skipNow(); }
+  if (skipBtn) skipBtn.addEventListener('click', skip);
 
   const firstFrame = v => new Promise(r => {
     if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(() => r());
@@ -95,9 +153,11 @@
   // а фото обрезается рамкой с равными полями
   const HOUSE_BOX = [200, 95, 2530, 1445];
   const domMedia = $('.view-dom .media');
+  // Верх кадра — на уровне заголовка панели («Выберите квартиру…»), а не по центру экрана
+  const domTitle = $('#t-dom');
   function domFrame(p) {
     const panelW = $('.view-dom .panel').offsetWidth;
-    const m = 32, top = 88, air = 40;
+    const m = 32, top = domTitle.offsetTop || 104, air = 40;
     const { w: vw, h: vh } = vp();
     const rect = { x: panelW + m, y: top, w: vw - panelW - m * 2, h: vh - top - m };
     const [x0, y0, x1, y1] = HOUSE_BOX;
@@ -105,9 +165,12 @@
     const t = {
       s,
       x: rect.x + (rect.w - (x1 - x0) * s) / 2 - x0 * s,
-      y: rect.y + (rect.h - (y1 - y0) * s) / 2 - y0 * s
+      y: rect.y - y0 * s
     };
-    const top0 = Math.max(rect.y, t.y), bottom0 = Math.min(rect.y + rect.h, t.y + p.h * s);
+    let top0 = Math.max(rect.y, t.y), bottom0 = Math.min(rect.y + rect.h, t.y + p.h * s);
+    // фото уже свободного места по высоте — ставим его посередине, без пустой полосы снизу
+    const off = Math.max(0, (rect.h - (bottom0 - top0)) / 2);
+    t.y += off; top0 += off; bottom0 += off;
     const clip = `inset(${top0}px ${vw - rect.x - rect.w}px ${vh - bottom0}px ${rect.x}px)`;
     return { t, clip };
   }
@@ -177,7 +240,10 @@
       a.href = c[1];
       if (c[2]) a.dataset.go = c[2]; else delete a.dataset.go;
     }
-    history.replaceState(null, '', id === 'sky' ? location.pathname + location.search : `#${id}`);
+    // Каждая сцена — отдельная запись в истории: «Назад» в браузере и жест «назад»
+    // на Android возвращают к прошлой сцене (hashchange ниже), а не уводят с сайта.
+    const base = location.pathname + location.search;
+    if (location.hash !== (id === 'sky' ? '' : `#${id}`)) history.pushState(null, '', id === 'sky' ? base : `#${id}`);
   }
 
   function arrive(id) {
@@ -190,7 +256,8 @@
       if (id === 'kvartal') centerMedia(id, 970 / 1920);
       if (id === 'dom') centerMedia(id, 0.5);
     }
-    if (id === 'kvartal' && window.OP3D) window.OP3D.open();
+    wake(id);
+    if (id === 'kvartal') { if (window.OP3D) window.OP3D.open(); else load3D(); }
     if (id === 'kitchen' && window.OPKitchen) window.OPKitchen.enter();
     if (id === 'holl' && window.OPKitchen) window.OPKitchen.warm();
     if (id === 'dom') {
@@ -219,7 +286,8 @@
   }
 
   async function play(from, to, rate, last) {
-    if (reduced.matches) { setActive(to); return; }
+    wake(to);
+    if (reduced.matches || skipAll) { setActive(to); return; }
     const v = warm(from, to);
     if (!v) { setActive(to); await wait(last ? 650 : 300); return; }   // мягкая смена кадра
     if (v.readyState < 2) await within(once(v, 'canplay'), 7000);
@@ -234,11 +302,17 @@
     await firstFrame(v);
     v.classList.remove('is-out');
     v.classList.add('is-on');
+    showSkip(true);
     await wait(320);
     $$('video.is-on', transit).forEach(o => { if (o !== v) { o.classList.remove('is-on'); o.pause(); } });
     setActive(to, true);
-    await within(once(v, 'ended'), ((v.duration || 5.1) / rate) * 1000 + 1500);
-    if (last) {
+    await Promise.race([
+      within(once(v, 'ended'), ((v.duration || 5.1) / rate) * 1000 + 1500),
+      new Promise(r => { skipNow = r; if (skipAll) r(); })
+    ]);
+    skipNow = null;
+    if (skipAll) v.pause();
+    if (last || skipAll) {
       v.classList.add('is-out');
       v.classList.remove('is-on');
       await wait(500);
@@ -251,6 +325,8 @@
     if (!target || !scenes[target] || target === current || busy) return;
     if (intro() && intro().busy()) return;   // идёт загрузка или видеоперелёт первого экрана
     busy = true;
+    skipAll = false;
+    wake(target);
     body.classList.add('is-moving');
     try {
       const a = SCENES.indexOf(current), b = SCENES.indexOf(target), dir = Math.sign(b - a);
@@ -260,6 +336,8 @@
       arrive(target);
     } finally {
       busy = false;
+      skipAll = false;
+      showSkip(false);
       body.classList.remove('is-moving');
     }
   }
@@ -269,25 +347,25 @@
   // Координаты в пикселях фото квартала 1920×1094
   const PLACES = {
     school: {
-      name: 'Школа на 2 500 мест', img: 'school.webp',
+      name: 'Школа на\u00A02\u00A0500\u00A0мест', img: 'school-960.webp',
       text: 'Своя школа с бассейном и оборудованными классами внутри квартала.',
       polys: ['545,385 600,350 640,330 700,345 760,383 772,420 735,470 690,500 640,478 590,440 548,410']
     },
     kindergarten: {
-      name: 'Три детских сада', img: 'kindergarten.webp',
+      name: 'Три детских сада', img: 'kindergarten-960.webp',
       text: '765 мест в трёх детских садах на территории ЖК.',
       polys: ['806,553 830,543 890,550 945,578 946,610 900,614 850,600 806,588',
         '1200,392 1222,380 1290,388 1330,402 1326,430 1270,432 1205,412']
     },
     sport: {
-      name: 'Стадион и спорт', img: 'sport.webp',
-      text: 'Стадион, спортивные площадки с тренажёрами и спортивно-оздоровительный комплекс.',
+      name: 'Стадион и\u00A0спорт', img: 'sport-960.webp',
+      text: 'Стадион, площадки с\u00A0тренажёрами и\u00A0спортивно-оздоровительный комплекс.',
       polys: ['880,440 893,385 935,352 1000,345 1048,362 1058,395 1040,450 1000,488 950,497 900,485',
         '748,330 772,312 840,307 905,325 910,352 885,368 820,370 758,350',
         '842,490 878,473 988,497 988,545 953,562 842,532']
     },
     park: {
-      name: 'Парк на 1 гектар', img: 'park.webp', dot: [1215, 800],
+      name: 'Парк на\u00A01\u00A0гектар', img: 'park-960.webp', dot: [1215, 800],
       text: 'Аллеи, велодорожки и тенистые скверы в нескольких шагах от подъезда.',
       polys: ['930,745 990,640 1060,610 1160,640 1300,690 1450,760 1600,830 1700,885 1660,960 1450,935 1250,905 1050,885 960,830']
     },
@@ -297,17 +375,17 @@
       polys: ['1380,450 1405,428 1432,420 1458,432 1482,457 1478,492 1430,492 1386,475']
     },
     playground: {
-      name: 'Детские площадки', img: 'playground.webp',
+      name: 'Детские площадки', img: 'playground-960.webp',
       text: 'Детские и спортивные площадки во дворах.',
       polys: ['612,785 640,768 690,775 688,805 655,815 615,805']
     },
     parking: {
-      name: 'Паркинг на 672 места', img: 'parking.webp',
+      name: 'Паркинг на\u00A0672\u00A0места', img: 'parking-960.webp',
       text: 'Подземный паркинг на 672 машино-места и наземные парковки.',
       polys: ['668,690 710,664 768,688 758,745 720,770 676,748']
     },
     cafe: {
-      name: 'Кафе и магазины', img: 'cafe.webp',
+      name: 'Кафе и\u00A0магазины', img: 'cafe-960.webp',
       text: 'Помещения для кафе, магазинов и аптек на первых этажах домов.',
       polys: ['1110,600 1120,520 1230,380 1265,395 1255,470 1150,610']
     }
@@ -452,26 +530,26 @@
   // Ориентировочные планировки: комнаты [название, x, y, ширина, глубина, окно на фасад] в метрах
   const TYPES = {
     s: {
-      rooms: 0, title: 'Студия', from: 'от 2,9 млн ₽', W: 4.2, D: 6.0, loggia: [0, 6.0, 4.2, 1.0],
+      rooms: 0, title: 'Студия', W: 4.2, D: 6.0, loggia: [0, 6.0, 4.2, 1.0],
       list: [['Санузел', 0, 0, 1.7, 2.0], ['Прихожая', 1.7, 0, 2.5, 2.0], ['Кухня-гостиная', 0, 2.0, 4.2, 4.0, 1]]
     },
     k1: {
-      rooms: 1, title: '1-комнатная', from: 'от 4,4 млн ₽', W: 6.0, D: 6.4, loggia: [2.3, 6.4, 3.7, 1.0],
+      rooms: 1, title: '1-комнатная', W: 6.0, D: 6.4, loggia: [2.3, 6.4, 3.7, 1.0],
       list: [['Санузел', 0, 0, 2.0, 2.0], ['Прихожая', 2.0, 0, 4.0, 1.6], ['Кухня', 0, 2.0, 2.3, 4.4, 1],
         ['Комната', 2.3, 1.6, 3.7, 4.8, 1]]
     },
     e2: {
-      rooms: 2, title: '2-комнатная, евро', from: 'от 5,5 млн ₽', W: 7.0, D: 6.6, loggia: [0, 6.6, 4.2, 1.0],
+      rooms: 2, title: '2-комнатная, евро', W: 7.0, D: 6.6, loggia: [0, 6.6, 4.2, 1.0],
       list: [['Санузел', 0, 0, 2.0, 2.1], ['Прихожая', 2.0, 0, 2.6, 2.1], ['Гардеробная', 4.6, 0, 2.4, 2.1],
         ['Кухня-гостиная', 0, 2.1, 4.2, 4.5, 1], ['Спальня', 4.2, 2.1, 2.8, 4.5, 1]]
     },
     k2: {
-      rooms: 2, title: '2-комнатная', from: 'от 5,5 млн ₽', W: 8.6, D: 6.6, loggia: [2.8, 6.6, 3.4, 1.0],
+      rooms: 2, title: '2-комнатная', W: 8.6, D: 6.6, loggia: [2.8, 6.6, 3.4, 1.0],
       list: [['Санузел', 0, 0, 2.0, 2.2], ['Прихожая', 2.0, 0, 4.2, 2.2], ['Гардеробная', 6.2, 0, 2.4, 2.2],
         ['Кухня', 0, 2.2, 2.8, 4.4, 1], ['Гостиная', 2.8, 2.2, 3.4, 4.4, 1], ['Спальня', 6.2, 2.2, 2.4, 4.4, 1]]
     },
     k3: {
-      rooms: 3, title: '3-комнатная', from: 'от 7,7 млн ₽', W: 12.0, D: 6.8, loggia: [2.8, 6.8, 3.6, 1.0],
+      rooms: 3, title: '3-комнатная', W: 12.0, D: 6.8, loggia: [2.8, 6.8, 3.6, 1.0],
       list: [['Санузел', 0, 0, 1.8, 2.2], ['Ванная', 1.8, 0, 1.8, 2.2], ['Прихожая', 3.6, 0, 5.2, 2.2],
         ['Гардеробная', 8.8, 0, 3.2, 2.2], ['Кухня', 0, 2.2, 2.8, 4.6, 1], ['Гостиная', 2.8, 2.2, 3.6, 4.6, 1],
         ['Спальня', 6.4, 2.2, 2.8, 4.6, 1], ['Детская', 9.2, 2.2, 2.8, 4.6, 1]]
@@ -608,11 +686,10 @@
     const { c, f } = sel;
     const t = TYPES[COLS[c][2]];
     $('#plan-title').textContent = t.title;
-    $('#plan-floor').textContent = `${fmt(total(t))} м² · ${f} этаж из ${TOP_FLOOR}`;
-    $('#plan-price').textContent = t.from;
-    let rows = t.list.map(r => `<tr><td>${r[0]}</td><td>${fmt(area(r))} м²</td></tr>`).join('');
-    if (t.loggia) rows += `<tr><td>Лоджия, вне общей площади</td><td>${fmt(t.loggia[2] * t.loggia[3])} м²</td></tr>`;
-    rows += `<tr class="total"><td>Общая площадь</td><td>${fmt(total(t))} м²</td></tr>`;
+    $('#plan-floor').textContent = `${fmt(total(t))}\u00A0м² · ${f}\u00A0этаж`;
+    let rows = t.list.map(r => `<tr><td>${r[0]}</td><td>${fmt(area(r))}&nbsp;м²</td></tr>`).join('');
+    if (t.loggia) rows += `<tr><td>Лоджия (не входит в общую площадь)</td><td>${fmt(t.loggia[2] * t.loggia[3])}&nbsp;м²</td></tr>`;
+    rows += `<tr class="total"><td>Общая площадь</td><td>${fmt(total(t))}&nbsp;м²</td></tr>`;
     $('#plan-rooms').innerHTML = rows;
     const draw = $('#plan-draw');
     draw.innerHTML = '';
@@ -642,11 +719,25 @@
 
   /* ---------- Управление: ссылки, колесо, клавиши ---------- */
 
+  // «Кухни ASD для квартир этого квартала», «Собрать кухню ASD в 3D»: сразу в 3D-квартиру
+  function toApartment() {
+    if (dialog.open) dialog.close();
+    if (busy || (intro() && intro().busy())) return;
+    const k3d = window.OP3D;
+    if (current === 'kvartal' && k3d) {
+      if (k3d.mode === '3d') { const b = $('.k3d-bar [data-k="flat"]'); if (b) b.click(); }
+      else if (k3d.mode === 'photo') { window.__kvartira = true; k3d.open(0); }
+      return;
+    }
+    window.__kvartira = true;   // kvartal3d.js откроет квартиру, когда 3D-квартал будет готов
+    go('kvartal');
+  }
+
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-go]');
     if (!a) return;
     e.preventDefault();
-    go(a.dataset.go);
+    if (a.dataset.go === 'kvartira') toApartment(); else go(a.dataset.go);
   });
 
   function canScroll(el, dy) {
@@ -678,6 +769,7 @@
   }, { passive: true });
 
   addEventListener('keydown', e => {
+    if (busy && e.key === 'Escape') { skip(); return; }
     if (phone.matches || busy || dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest('input, textarea, select, .facade, .spot, .k-chips')) return;
     if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go('next'); }
@@ -686,7 +778,8 @@
 
   addEventListener('hashchange', () => {
     const id = location.hash.slice(1) || 'sky';
-    if (SCENES.includes(id)) go(id);
+    if (id === 'kvartira') toApartment();
+    else if (SCENES.includes(id)) go(id);
   });
 
   let resizeT = 0, lastSize = '';
@@ -709,6 +802,8 @@
   buildFlats();
   const start = SCENES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'sky';
   if (start === 'dom') scenes.dom.classList.remove('is-open');
+  wake(start);
+  if (window.__tryon) openTry();
   lastSize = `${vp().w}x${vp().h}`;
   layout();
   setActive(start, true);
