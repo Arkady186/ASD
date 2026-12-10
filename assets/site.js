@@ -15,7 +15,8 @@
 
   // Порядок сцен и видео между соседними; обратный путь: файл с суффиксом -back
   const SCENES = ['sky', 'kvartal', 'dom', 'holl', 'kitchen'];
-  const VIDEO = { 'sky>kvartal': 'sky-to-kvartal', 'kvartal>dom': 'kvartal-to-dom', 'dom>holl': 'dom-to-holl', 'holl>kitchen': 'holl-to-kitchen' };
+  // Первый экран уже заканчивается кадром квартала, поэтому между ним и генпланом — мягкая смена кадра
+  const VIDEO = { 'kvartal>dom': 'kvartal-to-dom', 'dom>holl': 'dom-to-holl', 'holl>kitchen': 'holl-to-kitchen' };
   // Первый кадр перехода совпадает с кадром сцены, из которой он начинается
   const POSTER = {
     sky: 'assets/img/sky.jpg', kvartal: 'assets/img/kvartal.webp',
@@ -30,7 +31,7 @@
 
   const body = document.body;
   const scenes = Object.fromEntries(SCENES.map(id => [id, document.getElementById(id)]));
-  const skyVideo = $('.sky-video');
+  const intro = () => window.OPIntro;
   const transit = $('#transit');
   const dialog = $('#plan');
   let current = 'sky';
@@ -40,7 +41,8 @@
 
   const videos = {};
   function videoFor(from, to) {
-    const name = VIDEO[`${from}>${to}`] || `${VIDEO[`${to}>${from}`]}-back`;
+    const name = VIDEO[`${from}>${to}`] || (VIDEO[`${to}>${from}`] && `${VIDEO[`${to}>${from}`]}-back`);
+    if (!name) return null;
     if (!videos[name]) {
       const v = document.createElement('video');
       v.muted = true;
@@ -58,7 +60,7 @@
 
   function warm(from, to) {
     const v = videoFor(from, to);
-    if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+    if (v && v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
     return v;
   }
 
@@ -175,7 +177,6 @@
       a.href = c[1];
       if (c[2]) a.dataset.go = c[2]; else delete a.dataset.go;
     }
-    if (id === 'sky' && !reduced.matches) skyVideo.play().catch(() => {}); else skyVideo.pause();
     history.replaceState(null, '', id === 'sky' ? location.pathname + location.search : `#${id}`);
   }
 
@@ -202,6 +203,7 @@
 
   async function leave(id) {
     hideSpot(true);
+    if (id === 'sky' && intro()) intro().reset();
     if (id === 'kitchen' && window.OPKitchen) window.OPKitchen.exit();
     // 3D-генплан: камера возвращается к ракурсу фото, шторка задвигается
     if (id === 'kvartal' && window.OP3D) await window.OP3D.close(true);
@@ -219,6 +221,7 @@
   async function play(from, to, rate, last) {
     if (reduced.matches) { setActive(to); return; }
     const v = warm(from, to);
+    if (!v) { setActive(to); await wait(last ? 650 : 300); return; }   // мягкая смена кадра
     if (v.readyState < 2) await within(once(v, 'canplay'), 7000);
     let ok = v.readyState >= 2;
     if (ok) {
@@ -246,6 +249,7 @@
     if (target === 'next') target = SCENES[SCENES.indexOf(current) + 1];
     if (target === 'prev') target = SCENES[SCENES.indexOf(current) - 1];
     if (!target || !scenes[target] || target === current || busy) return;
+    if (intro() && intro().busy()) return;   // идёт загрузка или видеоперелёт первого экрана
     busy = true;
     body.classList.add('is-moving');
     try {
@@ -660,6 +664,7 @@
   addEventListener('wheel', e => {
     if (phone.matches || busy || dialog.open || canScroll(e.target, e.deltaY)) return;
     if (current === 'kvartal' && window.OP3D && window.OP3D.isOpen()) return; // в 3D колесо приближает
+    if (current === 'sky' && intro() && intro().isGreen()) return;            // на «Гринсайде» колесо ничего не листает
     const now = performance.now();
     if (now - accAt > 260) acc = 0;
     accAt = now;

@@ -101,13 +101,12 @@ h3 { font-size: var(--step-lead); font-weight: 500; line-height: 1.15; letter-sp
 .nav a:hover { color: var(--accent); }
 .nav a[aria-current="true"] { color: var(--accent); }
 
-/* На небе текст тёмный, а угол слева принадлежит заголовку */
-body[data-view="sky"] .bar { color: var(--paper-ink); }
+/* Первый экран: шапка светлая поверх фото, слово-знак отдаём заголовку */
 body[data-view="sky"] .bar::before { opacity: 0; }
 body[data-view="sky"] .wordmark { visibility: hidden; }
 body[data-view="sky"] .btn-bar { display: none; }
-body[data-view="sky"] .nav a[aria-current="true"] { color: var(--paper-ink); }
-body[data-view="sky"] .nav a:hover { color: #3e5a3d; }
+body[data-hero="load"] .bar, body[data-hero="fly"] .bar { opacity: 0; pointer-events: none; }
+.bar { transition: opacity .5s var(--ease-io); }
 body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 
 /* ---------- Сцены ---------- */
@@ -156,37 +155,194 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-/* ---------- Небо ---------- */
-.view-sky { background: #9cc6ee; color: var(--paper-ink); }
-.sky-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero { position: relative; z-index: 2; height: 100svh; }
-.hero-title {
-  position: absolute; inset: 0; z-index: 1;
-  display: grid; grid-template-rows: auto 1fr auto; justify-items: start;
-  padding: 0 var(--m);
-  font-weight: 500; pointer-events: none;
+/* ---------- Загрузка ---------- */
+.loader {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: #9cc6ee url("img/intro-first.jpg") center / cover no-repeat;
+  color: var(--paper-ink);
+  transition: opacity .9s var(--ease-io), visibility 0s linear .9s;
 }
-.hero-title .line {
-  display: block; overflow: hidden;
-  font-size: var(--step-display); line-height: .85; letter-spacing: -0.035em;
-  padding: .04em 0 .16em;
+.loader.done { opacity: 0; visibility: hidden; }
+.no-js .loader { display: none; }
+.ld-box { text-align: center; padding: 0 24px; transition: transform .9s var(--ease-io), opacity .55s linear; }
+.loader.done .ld-box { transform: translateY(-28px); opacity: 0; }
+.ld-sub { font-size: var(--step-small); letter-spacing: .2em; text-transform: uppercase; color: rgba(28, 28, 28, .62); }
+.ld-mark { margin-top: 10px; font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.ld-bar { width: min(260px, 62vw); height: 2px; margin: 28px auto 12px; background: rgba(28, 28, 28, .14); overflow: hidden; }
+.ld-bar span { display: block; height: 100%; background: var(--paper-ink); transform: scaleX(0); transform-origin: 0 50%; }
+.ld-num { font-size: 14px; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: rgba(28, 28, 28, .7); }
+
+/* ---------- Первый экран: облака → «Октябрь Парк» → «Гринсайд» ---------- */
+.view-sky { background: #9cc6ee; color: var(--ink); }
+.intro-media { position: absolute; inset: 0; z-index: 0; overflow: hidden; isolation: isolate; background: #9cc6ee; }
+.intro-media .im {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity var(--fade, .35s) linear;
 }
-.hero-title .line > span { display: inline-block; }
-.hero-title .l1 { grid-row: 1; margin-top: 30px; }
-.hero-title .l2 { grid-row: 3; margin-left: 28vw; margin-bottom: -2px; }
-.hero-mid {
-  position: absolute; z-index: 2; left: 30vw; top: 48%; transform: translateY(-50%);
-  max-width: 44ch; padding-right: var(--m);
-  display: grid; justify-items: start; gap: 28px;
+.intro-media .im.on { opacity: 1; }
+.intro-media .im-still { opacity: 1; z-index: 1; }
+
+/* Фото «Гринсайда» медленно сереет и чуть приближается */
+.im-green { transform-origin: 46% 52%; }
+.im-green.on { animation: drift 24s linear both; }
+.intro-media .im-green { transition: opacity var(--fade, .35s) linear, filter 3.8s var(--ease-io) .6s; }
+.intro-media .im-green.gray { filter: grayscale(1) brightness(.72) contrast(1.05); }
+.intro-media .im-green.quick { transition: opacity var(--fade, .35s) linear, filter .5s linear; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.07); } }
+
+/* Затемнение под текстом: только когда текст на экране */
+.im-shade {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  opacity: 0; transition: opacity .9s var(--ease-io);
+  background:
+    linear-gradient(180deg, rgba(14, 14, 14, .55) 0, rgba(14, 14, 14, 0) 160px),
+    linear-gradient(90deg, rgba(14, 14, 14, .8) 0, rgba(14, 14, 14, .5) 30%, rgba(14, 14, 14, 0) 60%),
+    linear-gradient(0deg, rgba(14, 14, 14, .5) 0, rgba(14, 14, 14, 0) 42%);
 }
-.hero-lead { font-size: var(--step-lead); line-height: 1.35; font-weight: 500; }
-@media (prefers-reduced-motion: no-preference) {
-  .js .view-sky.is-in .hero-title .line > span { animation: mask-up .9s var(--ease-out) both; }
-  .js .view-sky.is-in .hero-title .l2 > span { animation-delay: .11s; }
-  .js .view-sky.is-in .hero-mid [data-in] { animation-duration: .65s; animation-delay: .3s; }
-  .js .view-sky.is-in .hero-mid .btn[data-in] { animation-delay: .38s; }
+.view-sky[data-st="ok"] .im-shade, .view-sky[data-st="green"] .im-shade { opacity: 1; }
+
+.ok-ui, .gr-ui {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  visibility: hidden; transition: visibility 0s linear .4s;
 }
-@keyframes mask-up { from { transform: translateY(105%); } to { transform: none; } }
+.view-sky[data-st="ok"] .ok-ui, .view-sky[data-st="green"] .gr-ui { visibility: visible; transition: none; }
+.ok-ui > *, .gr-ui > * { pointer-events: auto; }
+
+[data-up] { opacity: 0; transform: translateY(18px); transition: opacity .3s linear, transform .3s linear; }
+.view-sky[data-st="ok"] .ok-ui [data-up],
+.view-sky[data-st="green"] .gr-ui [data-up] {
+  opacity: 1; transform: none;
+  transition: opacity .7s var(--ease-out) calc(var(--d, 0) * 90ms + 120ms), transform .9s var(--ease-out) calc(var(--d, 0) * 90ms + 120ms);
+}
+
+.eyebrow { font-size: var(--step-small); letter-spacing: .18em; text-transform: uppercase; color: rgba(241, 241, 239, .82); }
+
+.ok-main, .gr-main {
+  position: absolute; left: calc(var(--m) + 104px); top: 50%; transform: translateY(-46%);
+  max-width: 600px;
+}
+.ok-title, .gr-title {
+  margin: 14px 0 26px;
+  font-size: clamp(4.2rem, 1.8rem + 6.6vw, 9.5rem); font-weight: 500; line-height: .86; letter-spacing: -0.035em;
+}
+.ok-title .line { display: block; overflow: hidden; padding: .02em 0 .1em; }
+.ok-title .line > span { display: inline-block; transform: translateY(105%); transition: transform .35s var(--ease-io); }
+.view-sky[data-st="ok"] .ok-title .line > span { transform: none; transition: transform 1s var(--ease-out) .12s; }
+.view-sky[data-st="ok"] .ok-title .line + .line > span { transition-delay: .24s; }
+.ok-lead, .gr-text { max-width: 31ch; font-size: var(--step-lead); line-height: 1.35; text-shadow: 0 1px 18px rgba(0, 0, 0, .35); }
+.ok-actions, .gr-actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+
+.btn-ghost { background: rgba(20, 20, 20, .25); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(241, 241, 239, .6); }
+.btn-ghost:hover { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+
+/* Карточка ASD */
+.asd-card {
+  position: absolute; right: var(--m); bottom: var(--m);
+  width: clamp(300px, 27vw, 400px); padding: 26px 28px 22px;
+  background: rgba(24, 24, 24, .88); color: var(--ink);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.asd-card .eyebrow { color: var(--accent); letter-spacing: .14em; }
+.asd-card h2 { margin: 10px 0 12px; font-size: clamp(1.5rem, 1.05rem + 1vw, 2.05rem); }
+.asd-text { font-size: var(--step-small); line-height: 1.5; color: rgba(241, 241, 239, .82); }
+.asd-pluses { margin: 16px 0 14px; }
+.asd-pluses li {
+  position: relative; padding: 10px 0 10px 28px; border-top: 1px solid rgba(241, 241, 239, .12);
+  font-size: var(--step-small); line-height: 1.4;
+}
+.asd-pluses li::before {
+  content: ""; position: absolute; left: 2px; top: 14px; width: 12px; height: 7px;
+  border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg);
+}
+.asd-pluses strong { font-weight: 600; color: var(--ink); }
+.asd-link { color: var(--accent); font-weight: 600; text-decoration: none; font-size: var(--step-small); }
+.asd-link:hover { text-decoration: underline; }
+.asd-legal { margin-top: 10px; font-size: 12px; color: rgba(241, 241, 239, .5); }
+
+/* Боковые стрелки: слева «Гринсайд», справа обратно */
+.side-tab {
+  position: absolute; top: 50%; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 10px 4px; background: none; border: 0; color: var(--ink); cursor: pointer;
+  opacity: 0; transform: translateY(-50%); transition: opacity .3s linear;
+}
+.view-sky[data-st="ok"] .side-tab-left,
+.view-sky[data-st="green"] .side-tab-right { opacity: 1; transition: opacity .8s linear .6s; }
+.side-tab-left { left: calc(var(--m) - 6px); }
+.side-tab-right { right: calc(var(--m) - 6px); }
+.st-arrow {
+  display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%;
+  border: 1px solid rgba(241, 241, 239, .6); background: rgba(20, 20, 20, .32);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: background-color .25s, border-color .25s, color .25s, transform .35s var(--ease-out);
+}
+.side-tab:hover .st-arrow, .side-tab:focus-visible .st-arrow { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.side-tab-left:hover .st-arrow { transform: translateX(-5px); }
+.side-tab-right:hover .st-arrow { transform: translateX(5px); }
+.st-label { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
+.side-tab-right .st-label { transform: none; }
+.side-tab.hint .st-arrow { animation: ping 1.8s ease-out 1s 3; }
+@keyframes ping {
+  from { box-shadow: 0 0 0 0 rgba(143, 166, 142, .75); }
+  to { box-shadow: 0 0 0 20px rgba(143, 166, 142, 0); }
+}
+
+/* «Скоро» */
+.gr-title { margin-bottom: 18px; }
+.gr-soon {
+  display: inline-flex; align-items: center; gap: 12px; padding: 9px 18px 9px 14px;
+  border: 1px solid var(--accent); color: var(--accent);
+  font-size: 14px; letter-spacing: .26em; text-transform: uppercase;
+}
+.gr-soon::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: blink 1.6s ease-in-out infinite; }
+.gr-text { margin-top: 24px; }
+@keyframes blink { 50% { opacity: .25; } }
+
+/* Ожидание видео на медленной сети */
+.view-sky.waiting::after {
+  content: ""; position: absolute; left: 50%; top: 50%; z-index: 4; width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  border: 2px solid rgba(241, 241, 239, .3); border-top-color: var(--ink); border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .im-green.on, .side-tab.hint .st-arrow, .gr-soon::before { animation: none; }
+}
+.no-js .ok-ui { position: relative; visibility: visible; min-height: 100svh; }
+.no-js .ok-ui [data-up], .no-js .ok-title .line > span { opacity: 1; transform: none; }
+.no-js .gr-ui, .no-js .side-tab { display: none; }
+
+@media (max-width: 899px) {
+  .im-shade {
+    background:
+      linear-gradient(180deg, rgba(14, 14, 14, .82) 0, rgba(14, 14, 14, .45) 46%, rgba(14, 14, 14, .1) 62%, rgba(14, 14, 14, .6) 100%);
+  }
+  .ok-ui, .gr-ui {
+    display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+    padding: calc(var(--bar-h) + 20px) var(--m) var(--m);
+  }
+  .ok-main, .gr-main { position: static; transform: none; max-width: none; }
+  .ok-title, .gr-title { margin: 8px 0 14px; font-size: 18vw; }
+  .ok-lead, .gr-text { font-size: var(--step-body); }
+  .ok-actions, .gr-actions { margin-top: 20px; }
+  .side-tab {
+    position: static; transform: none; flex-direction: row; gap: 12px;
+    align-self: flex-start; margin: auto 0 14px; padding: 3px 18px 3px 3px; border-radius: 999px;
+    background: rgba(20, 20, 20, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .side-tab .st-arrow { border-color: rgba(241, 241, 239, .45); background: transparent; }
+  .st-arrow { width: 46px; height: 46px; }
+  .st-label { writing-mode: horizontal-tb; transform: none; font-size: 12px; }
+  .side-tab-right { display: none; }
+  .asd-card { position: static; width: auto; padding: 18px 18px 14px; flex-shrink: 0; }
+  .asd-card h2 { font-size: 1.45rem; }
+  .asd-text { display: none; }
+  .asd-pluses { margin: 10px 0 10px; }
+  .asd-pluses li { padding: 8px 0 8px 26px; }
+  .asd-pluses li::before { top: 12px; }
+}
 
 /* ---------- Квартал ---------- */
 .side-left { left: var(--m); bottom: var(--m); }
@@ -357,7 +513,6 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
 .no-js .card, .no-js .visit, .no-js .panel, .no-js .legal { position: static; width: auto; margin: 0 var(--m) 32px; }
 .no-js .side-right, .no-js .holl-info { margin-top: 0; }
 .no-js .view-kvartal .card:first-of-type, .no-js .view-dom .panel, .no-js .view-holl .card { margin-top: 32px; }
-.no-js .hero { min-height: 100svh; }
 .no-js .tip, .no-js .pop, .no-js .facade, .no-js .map, .no-js .only-phone, .no-js .btn-bar { display: none; }
 
 /* ---------- Телефон и узкие экраны ---------- */
@@ -376,11 +531,6 @@ body.is-moving .btn-bar { opacity: 0; pointer-events: none; }
   .view-holl .holl-info { order: 3; padding-bottom: 48px; }
   .nav a { font-size: var(--step-small); }
 
-  .hero-title .line { font-size: 19vw; }
-  .hero-title .l1 { margin-top: 72px; }
-  .hero-title .l2 { margin-left: 0; justify-self: end; margin-bottom: 4px; }
-  .hero-mid { left: var(--m); top: 50%; padding-right: var(--m); }
-  .hero-lead { font-size: var(--step-body); }
 
   .js .view:not(.view-sky) { overflow-y: auto; overscroll-behavior: contain; }
   .js .view:not(.view-sky) .media {

@@ -9,11 +9,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/img/sky.jpg">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="preload" as="image" href="assets/img/intro-first.jpg">
+<link rel="stylesheet" href="assets/site.css?v=8">
 <script>document.documentElement.classList.replace('no-js', 'js'); window.__tryon = location.hash === '#primerka'; if (location.hash === '#kvartira') { window.__kvartira = true; history.replaceState(null, '', '#kvartal'); }</script>
 </head>
 <body data-view="sky">
+
+<!-- Загрузка: фон совпадает с первым кадром видео, поэтому переход в интро без скачка -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="ld-box">
+    <p class="ld-sub">Жилой квартал · Ростов-на-Дону</p>
+    <p class="ld-mark">Октябрь Парк</p>
+    <div class="ld-bar" aria-hidden="true"><span></span></div>
+    <p class="ld-num"><span class="sr-only">Загрузка </span><span id="ld-pct">0</span>%</p>
+  </div>
+</div>
 
 <a class="skip" href="#kvartal">К содержанию</a>
 
@@ -32,19 +42,62 @@
 
 <main class="stage">
 
-  <!-- Небо -->
-  <section class="view view-sky is-active" id="sky" aria-labelledby="t-sky">
-    <video class="sky-video" autoplay muted loop playsinline preload="auto"
-           poster="assets/img/sky.jpg" src="assets/video/sky-loop.mp4" aria-hidden="true"></video>
-    <div class="hero">
-      <h1 id="t-sky" class="hero-title">
-        <span class="line l1"><span>Октябрь</span></span>
-        <span class="line l2"><span>Парк</span></span>
-      </h1>
-      <div class="hero-mid">
-        <p class="hero-lead" data-in>Жилой квартал из 22&nbsp;домов на 62&nbsp;гектарах в&nbsp;Октябрьском районе Ростова-на-Дону, со своей школой, тремя детскими садами и парком.</p>
-        <a class="btn" href="#kvartal" data-go="kvartal" data-in>Изучить ЖК Октябрь</a>
+  <!-- Интро: облака → «Октябрь Парк», рядом «Гринсайд» -->
+  <section class="view view-sky is-active" id="sky" data-st="load" aria-labelledby="t-sky">
+    <div class="intro-media" aria-hidden="true">
+      <img class="im im-still" src="assets/img/intro-first.jpg" alt="" decoding="async">
+      <video class="im iv-intro" muted playsinline preload="none"></video>
+      <video class="im iv-fly" muted playsinline preload="none"></video>
+      <video class="im iv-back" muted playsinline preload="none"></video>
+      <img class="im im-green" alt="" decoding="async">
+    </div>
+    <div class="im-shade" aria-hidden="true"></div>
+
+    <div class="ok-ui">
+      <div class="ok-main">
+        <p class="eyebrow" data-up style="--d:0">Жилой квартал · Ростов-на-Дону</p>
+        <h1 id="t-sky" class="ok-title">
+          <span class="line"><span>Октябрь</span></span>
+          <span class="line"><span>Парк</span></span>
+        </h1>
+        <p class="ok-lead" data-up style="--d:3">22&nbsp;дома на&nbsp;62&nbsp;гектарах в&nbsp;Октябрьском районе: своя школа, три детских сада, стадион и&nbsp;парк.</p>
+        <div class="ok-actions" data-up style="--d:4">
+          <a class="btn" href="#kvartal" data-go="kvartal">Выбрать 3D-план</a>
+        </div>
       </div>
+
+      <button type="button" class="side-tab side-tab-left" data-green="go" aria-label="Перелететь к ЖК «Гринсайд»">
+        <span class="st-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        <span class="st-label">ЖК Гринсайд</span>
+      </button>
+
+      <aside class="asd-card" data-up style="--d:5" aria-labelledby="t-asd">
+        <p class="eyebrow">Кухни ASD для «Октябрь Парка»</p>
+        <h2 id="t-asd">Кухня точно под&nbsp;вашу планировку</h2>
+        <p class="asd-text">Проектируем и&nbsp;делаем кухни для квартир этого квартала: от&nbsp;замера до&nbsp;монтажа.</p>
+        <ul class="asd-pluses">
+          <li><strong>Стоимость кухни можно включить в&nbsp;ипотеку</strong>&nbsp;*</li>
+          <li>Замер и&nbsp;дизайн-проект бесплатно</li>
+        </ul>
+        <a class="asd-link" href="#primerka" data-tryon>Примерить кухню на&nbsp;своё фото&nbsp;→</a>
+        <p class="legal asd-legal">* Условия уточняйте у&nbsp;менеджера ASD.</p>
+      </aside>
+    </div>
+
+    <div class="gr-ui">
+      <div class="gr-main">
+        <p class="eyebrow" data-up style="--d:0">Жилой квартал в&nbsp;центре Ростова-на-Дону</p>
+        <h2 class="gr-title" data-up style="--d:1">Гринсайд</h2>
+        <p class="gr-soon" data-up style="--d:2">Скоро</p>
+        <p class="gr-text" data-up style="--d:3">Готовим кухни ASD под планировки «Гринсайда». Скоро здесь можно будет выбрать квартиру и&nbsp;собрать кухню так&nbsp;же, как в&nbsp;«Октябрь Парке».</p>
+        <div class="gr-actions" data-up style="--d:4">
+          <button type="button" class="btn btn-ghost" data-green="back">Вернуться в&nbsp;«Октябрь Парк»</button>
+        </div>
+      </div>
+      <button type="button" class="side-tab side-tab-right" data-green="back" aria-label="Вернуться к ЖК «Октябрь Парк»">
+        <span class="st-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        <span class="st-label">ЖК Октябрь Парк</span>
+      </button>
     </div>
   </section>
 
@@ -224,7 +277,8 @@
 </dialog>
 
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
-<script src="assets/site.js"></script>
+<script src="assets/intro.js?v=1"></script>
+<script src="assets/site.js?v=8"></script>
 <script src="assets/kitchen-scene.js" defer></script>
 <script type="module" src="assets/kvartal3d.js?v=7"></script>
 <script type="module">
