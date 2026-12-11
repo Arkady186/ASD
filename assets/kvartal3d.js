@@ -23,7 +23,7 @@ function mergeGeometries(list) {
   if (!out) throw new Error('merge failed: ' + keys.join(' | '));
   return out;
 }
-import { DATA } from './k3d-data.js';
+import { DATA } from './k3d-data.js?v=20261211';
 import { createApartment } from './apartment3d.js?v=8';
 
 const section = document.getElementById('kvartal');
@@ -786,29 +786,6 @@ function buildScene() {
     if (i === 3) named(m, { name: 'Паркинг', spot: 'parking' });
     roofKit(b.p, b.h, 3); aoBuilt.push({ pts: b.p, w: 6, a: 0.34 });
   });
-  // Храм: кирпич, белые карнизы, золотые купола
-  {
-    const g = new THREE.Group(), [x, z] = DATA.church; g.position.set(x, 0, z);
-    g.rotation.y = -DATA.houses.find(h => h.id === 'E2').a + Math.PI / 2;
-    const brick = M({ map: solidTexture('#B4573E', 128, 0.1, 2500), roughness: 0.9 }), white = M({ color: '#F2ECE3' });
-    const gold = M({ color: '#E0B04E', metalness: 1, roughness: 0.25, envMapIntensity: 1.4 });
-    const part = (geo, mat, px, py, pz) => { const m = add(geo, mat, true, true, g); m.position.set(px, py, pz); return m; };
-    part(new THREE.BoxGeometry(36, 15, 20), brick, 0, 7.5, 0);
-    part(new THREE.BoxGeometry(20, 15, 34), brick, 2, 7.5, 0);
-    part(new THREE.BoxGeometry(37, 1.2, 21), white, 0, 15.3, 0);
-    part(new THREE.BoxGeometry(21, 1.2, 35), white, 2, 15.3, 0);
-    part(new THREE.CylinderGeometry(9, 9, 6, 32, 1, true, 0, Math.PI), brick, 18, 7.5, 0).rotation.y = Math.PI / 2;
-    part(new THREE.CylinderGeometry(6.4, 6.4, 10, 24), white, 2, 21, 0);
-    part(new THREE.SphereGeometry(7.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), gold, 2, 26, 0);
-    part(new THREE.CylinderGeometry(0.25, 0.25, 6, 6), gold, 2, 35, 0);
-    part(new THREE.BoxGeometry(9, 30, 9), brick, -21, 15, 0);
-    part(new THREE.BoxGeometry(9.6, 1, 9.6), white, -21, 30.5, 0);
-    part(new THREE.SphereGeometry(4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), gold, -21, 31, 0);
-    for (const [px, pz] of [[-6, 10.3], [6, 10.3], [-6, -10.3], [6, -10.3]]) part(new THREE.BoxGeometry(2.4, 4.5, 0.3), M({ color: '#2B3540' }), px, 8, pz);
-    scene.add(g);
-    g.traverse(o => { if (o.isMesh) { o.userData.place = { name: 'Храм', spot: 'church' }; pickables.push(o); } });
-  }
-
   /* Жилые дома */
   const ppm = LITE ? 10 : 18;
   const fac = facadeTextures(ppm, BANDS, MOD, FLOORS, true);
@@ -928,7 +905,6 @@ function buildScene() {
   [...DATA.school, ...DATA.kinder, ...DATA.boxes.map(b => b.p), ...DATA.lots, ...DATA.courts].forEach(q => blockers.push({ kind: 'poly', q, bb: bbox(q, 4) }));
   blockers.push({ kind: 'circle', x: 0, z: 0, r: 82 });
   { const [L, R] = DATA.stadium2; blockers.push({ kind: 'circle', x: (L[0] + R[0]) / 2, z: (L[1] + R[1]) / 2, r: 60 }); }
-  blockers.push({ kind: 'circle', x: DATA.church[0], z: DATA.church[1], r: 32 });
   DATA.pebbles.forEach(([x, z]) => blockers.push({ kind: 'circle', x, z, r: 10 }));
   const lines2 = [...roads.map(r => ({ pts: r.line.pts, r: r.w / 2 + 4.5 })), ...paths.map(p => ({ pts: p.line.pts, r: p.w / 2 + 1.5 }))]
     .map(l => ({ ...l, bb: bbox(l.pts, l.r) }));
@@ -1157,7 +1133,7 @@ function start() {
   const wrap = document.createElement('div'); wrap.className = 'k3d'; wrap.hidden = true;
   const canvas = renderer.domElement; canvas.className = 'k3d-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', '3D-генплан ЖК «Октябрь Парк»: 5 сданных домов и 17 домов в проекте, школа, детские сады, стадион, храм и парк');
+  canvas.setAttribute('aria-label', '3D-генплан ЖК «Октябрь Парк»: 5 сданных домов и 17 домов в проекте, школа, детские сады, стадион и парк');
   const edge = document.createElement('div'); edge.className = 'k3d-edge';
   wrap.append(canvas, edge);
   media.appendChild(wrap);

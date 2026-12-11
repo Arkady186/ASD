@@ -38,6 +38,7 @@
   // Запуск с начала: после перемотки браузер ненадолго считает видео неготовым, поэтому ждём сам play()
   async function start(v) {
     if (v.currentTime > 0.01) { v.currentTime = 0; await within(once(v, 'seeked'), 1500); }
+    v.playbackRate = 1.5;   // видео первого экрана — в 1,5 раза быстрее
     return !!(await within(v.play().then(() => true, () => false), 8000));
   }
   const decoded = img => (img.decode ? img.decode() : once(img, 'load')).catch(() => {});

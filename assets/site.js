@@ -14,7 +14,7 @@
   const phone = matchMedia('(max-width: 899px)');
   // Папка assets/: модули (3D-квартал, примерка) подгружаются отсюда только когда нужны
   const ASSETS = new URL('.', (document.currentScript && document.currentScript.src) || location.href).href;
-  const VER = '20261210';
+  const VER = '20261211';
 
   // Порядок сцен и видео между соседними; обратный путь: файл с суффиксом -back
   const SCENES = ['sky', 'kvartal', 'dom', 'holl', 'kitchen'];
@@ -330,7 +330,7 @@
     body.classList.add('is-moving');
     try {
       const a = SCENES.indexOf(current), b = SCENES.indexOf(target), dir = Math.sign(b - a);
-      const rate = Math.abs(b - a) > 1 ? 1.9 : 1;
+      const rate = Math.abs(b - a) > 1 ? 2.4 : 1.5;   // переходы в 1,5 раза быстрее, через сцену — ещё быстрее
       await leave(current);
       for (let i = a; i !== b; i += dir) await play(SCENES[i], SCENES[i + dir], rate, i + dir === b);
       arrive(target);

@@ -1130,3 +1130,6 @@ body:has(.view-kvartal.is-3d) .btn-bar, body:has(.view-kvartal.is-int) .btn-bar 
   .view-dom .facts-dom { order: 2; }
   .view-dom .panel .only-phone { order: 3; }
 }
+
+/* «Что внутри квартала»: 7 пунктов — последний на всю ширину, без дыры в сетке */
+.js .places li:last-child:nth-child(odd) { grid-column: 1 / -1; }
